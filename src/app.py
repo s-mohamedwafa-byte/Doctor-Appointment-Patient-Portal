@@ -2,6 +2,7 @@
 import os
 from flask import Flask, render_template, session, redirect, url_for, flash
 
+from src.controllers.doctor_controller import doctor
 from src.controllers.auth_controller import auth
 
 app = Flask(
@@ -16,9 +17,10 @@ app.config["SECRET_KEY"] = os.environ.get(
 )
 
 app.config["SESSION_COOKIE_HTTPONLY"] = True
-app.config["SESSION_COOKIE_SAMESITE"] = "Lax" 
+app.config["SESSION_COOKIE_SAMESITE"] = "Lax"
 
 app.register_blueprint(auth)
+app.register_blueprint(doctor)
 
 
 @app.route("/")
