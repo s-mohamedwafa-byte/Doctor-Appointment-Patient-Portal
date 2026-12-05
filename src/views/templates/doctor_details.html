@@ -1,0 +1,51 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Doctor Details - MediPortal</title>
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+
+    <div class="container">
+        <h1>Doctor Details</h1>
+
+        <h2>{{ doctor["fullName"] }}</h2>
+
+        <p>
+            <strong>Specialization:</strong>
+            {{ doctor["specialization"] }}
+        </p>
+
+        <p>
+            <strong>Email:</strong>
+            {{ doctor["email"] }}
+        </p>
+
+        <p>
+            <strong>Phone:</strong>
+            {{ doctor["phoneNumber"] or "Not provided" }}
+        </p>
+
+        <p>
+            <strong>About:</strong>
+            {{ doctor["description"] or "No description available." }}
+        </p>
+
+        <!-- View Available Appointment Slots -->
+        <a href="{{ url_for('doctor.doctor_availability', doctor_id=doctor['userId']) }}">
+            View Available Appointment Slots
+        </a>
+
+        <br><br>
+
+        <a href="{{ url_for('doctor.browse_doctors') }}">
+            Back to Doctors
+        </a>
+    </div>
+
+</body>
+</html>
