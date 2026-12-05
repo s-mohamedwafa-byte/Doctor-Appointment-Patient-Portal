@@ -1,0 +1,49 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Patient Profile - MediPortal</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+
+    <div class="container">
+        <h1>My Patient Profile</h1>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% for category, message in messages %}
+                <div class="{{ category }}">{{ message }}</div>
+            {% endfor %}
+        {% endwith %}
+
+        <form method="POST" action="{{ url_for('auth.profile') }}">
+
+            <label for="fullName">Full Name</label>
+            <input type="text" id="fullName" name="fullName"
+                   value="{{ profile.fullName }}" required>
+
+            <label for="email">Email Address</label>
+            <input type="email" id="email" value="{{ profile.email }}" disabled>
+
+            <label for="phoneNumber">Phone Number</label>
+            <input type="text" id="phoneNumber" name="phoneNumber"
+                   value="{{ profile.phoneNumber or '' }}">
+
+            <label for="dateOfBirth">Date of Birth</label>
+            <input type="date" id="dateOfBirth" name="dateOfBirth"
+                   value="{{ profile.dateOfBirth or '' }}">
+
+            <label for="address">Address</label>
+            <textarea id="address" name="address">{{ profile.address or '' }}</textarea>
+
+            <button type="submit">Update Profile</button>
+        </form>
+
+        <p><a href="{{ url_for('home') }}">Back to Home</a></p>
+        <p><a href="{{ url_for('auth.logout') }}">Logout</a></p>
+    </div>
+
+</body>
+</html>
