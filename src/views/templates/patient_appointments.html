@@ -1,0 +1,87 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Appointments - MediPortal</title>
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+
+    <div class="container">
+
+        <h1>My Appointments</h1>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% for category, message in messages %}
+                <p class="{{ category }}">{{ message }}</p>
+            {% endfor %}
+        {% endwith %}
+
+        {% if appointments %}
+            <table>
+                <thead>
+                    <tr>
+                        <th>Doctor</th>
+                        <th>Specialization</th>
+                        <th>Date</th>
+                        <th>Time</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for item in appointments %}
+                        <tr>
+                            <td>{{ item["doctorName"] }}</td>
+                            <td>{{ item["specialization"] }}</td>
+                            <td>{{ item["date"] }}</td>
+                            <td>
+                                {{ item["startTime"] }} -
+                                {{ item["endTime"] }}
+                            </td>
+                            <td>{{ item["status"] }}</td>
+                            <td>
+                                {% if item["status"] in ["scheduled", "confirmed"] %}
+
+                                    <form method="POST"
+                                          action="{{ url_for(
+                                              'appointment.cancel_patient_appointment',
+                                              appointment_id=item['appointmentId']
+                                          ) }}">
+                                        <button type="submit">
+                                            Cancel
+                                        </button>
+                                    </form>
+
+                                    <a href="{{ url_for(
+                                        'appointment.reschedule_patient_appointment',
+                                        appointment_id=item['appointmentId']
+                                    ) }}">
+                                        Reschedule
+                                    </a>
+
+                                {% else %}
+                                    No actions available
+                                {% endif %}
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+
+        {% else %}
+            <p>You do not have any appointments yet.</p>
+        {% endif %}
+
+        <a href="{{ url_for('doctor.browse_doctors') }}"></a>
+            Browse Doctors
+        </a>
+
+    </div>
+
+</body>
+</html>

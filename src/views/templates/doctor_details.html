@@ -35,9 +35,16 @@
             {{ doctor["description"] or "No description available." }}
         </p>
 
-        <!-- View Available Appointment Slots -->
+        <!-- FR-08: View Available Appointment Slots -->
         <a href="{{ url_for('doctor.doctor_availability', doctor_id=doctor['userId']) }}">
             View Available Appointment Slots
+        </a>
+
+        <br><br>
+
+        <!-- FR-09: Book Appointment -->
+        <a href="{{ url_for('appointment.book_doctor_appointment', doctor_id=doctor['userId']) }}">
+            Book Appointment
         </a>
 
         <br><br>
