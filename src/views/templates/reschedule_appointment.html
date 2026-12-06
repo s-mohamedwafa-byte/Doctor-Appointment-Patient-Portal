@@ -1,0 +1,60 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Reschedule Appointment - MediPortal</title>
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+
+    <div class="container">
+
+        <h1>Reschedule Appointment</h1>
+
+        <h2>Current Appointment</h2>
+
+        <p><strong>Doctor:</strong> {{ appointment["doctorName"] }}</p>
+        <p><strong>Date:</strong> {{ appointment["date"] }}</p>
+        <p>
+            <strong>Time:</strong>
+            {{ appointment["startTime"] }} - {{ appointment["endTime"] }}
+        </p>
+
+        <h2>Select a New Available Slot</h2>
+
+        {% if slots %}
+            <form method="POST"
+                  action="{{ url_for(
+                      'appointment.reschedule_patient_appointment',
+                      appointment_id=appointment['appointmentId']
+                  ) }}">
+
+                {% for slot in slots %}
+                    <label>
+                        <input type="radio"
+                               name="slotId"
+                               value="{{ slot['slotId'] }}"
+                               required>
+
+                        {{ slot["date"] }}
+                        | {{ slot["startTime"] }} - {{ slot["endTime"] }}
+                    </label>
+                {% endfor %}
+
+                <button type="submit">Confirm Reschedule</button>
+            </form>
+        {% else %}
+            <p>No available slots for this doctor.</p>
+        {% endif %}
+
+        <a href="{{ url_for('appointment.patient_appointments') }}">
+            Back to My Appointments
+        </a>
+
+    </div>
+
+</body>
+</html>

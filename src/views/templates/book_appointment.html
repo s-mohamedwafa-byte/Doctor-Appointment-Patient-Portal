@@ -1,0 +1,62 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Book Appointment - MediPortal</title>
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+
+    <div class="container">
+
+        <h1>Book an Appointment</h1>
+
+        <h2>{{ doctor["fullName"] }}</h2>
+
+        <p>
+            <strong>Specialization:</strong>
+            {{ doctor["specialization"] }}
+        </p>
+
+        <h2>Available Appointment Slots</h2>
+
+        {% if slots %}
+            <form method="POST"
+                  action="{{ url_for(
+                      'appointment.book_doctor_appointment',
+                      doctor_id=doctor['userId']
+                  ) }}">
+
+                {% for slot in slots %}
+                    <label>
+                        <input type="radio"
+                               name="slotId"
+                               value="{{ slot['slotId'] }}"
+                               required>
+
+                        {{ slot["date"] }}
+                        | {{ slot["startTime"] }}
+                        - {{ slot["endTime"] }}
+                    </label>
+                {% endfor %}
+
+                <button type="submit">Confirm Booking</button>
+            </form>
+        {% else %}
+            <p>No available appointment slots.</p>
+        {% endif %}
+
+        <a href="{{ url_for(
+            'doctor.doctor_details',
+            doctor_id=doctor['userId']
+        ) }}">
+            Back to Doctor Details
+        </a>
+
+    </div>
+
+</body>
+</html>

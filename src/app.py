@@ -1,7 +1,7 @@
 
 import os
 from flask import Flask, render_template, session, redirect, url_for, flash
-
+from src.controllers.appointment_controller import appointment
 from src.controllers.doctor_controller import doctor
 from src.controllers.auth_controller import auth
 
@@ -21,6 +21,7 @@ app.config["SESSION_COOKIE_SAMESITE"] = "Lax"
 
 app.register_blueprint(auth)
 app.register_blueprint(doctor)
+app.register_blueprint(appointment)
 
 
 @app.route("/")
