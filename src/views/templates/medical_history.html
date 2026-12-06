@@ -1,0 +1,39 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Medical History</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <div class="container">
+        <h1>Medical History</h1>
+
+        <p>Your medical history records are displayed below.</p>
+
+        {% if history %}
+            <div class="medical-history-list">
+                {% for record in history %}
+                    <div class="card">
+                        <h3>Record #{{ record["historyId"] }}</h3>
+                        <p>
+                            <strong>Recorded At:</strong>
+                            {{ record["recordedAt"] }}
+                        </p>
+                        <p>
+                            <strong>Details:</strong>
+                            {{ record["details"] }}
+                        </p>
+                    </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <p>No medical history records found.</p>
+        {% endif %}
+
+        <a href="{{ url_for('home') }}">Back to Home</a>
+    </div>
+</body>
+</html>
