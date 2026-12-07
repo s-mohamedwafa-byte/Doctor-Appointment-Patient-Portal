@@ -1,0 +1,73 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manage User Accounts</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <div class="container">
+        <h1>Manage User Accounts</h1>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <p class="{{ category }}">{{ message }}</p>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        <form method="GET" action="{{ url_for('admin.manage_users') }}">
+            <input
+                type="text"
+                name="search"
+                placeholder="Search by name or email"
+                value="{{ search_term }}"
+            >
+            <button type="submit">Search</button>
+            <a href="{{ url_for('admin.manage_users') }}">Show All</a>
+        </form>
+
+        {% if users %}
+            {% for user in users %}
+                <div class="card">
+                    <h3>{{ user["fullName"] }}</h3>
+
+                    <p><strong>Email:</strong> {{ user["email"] }}</p>
+                    <p><strong>Phone:</strong> {{ user["phoneNumber"] or "Not provided" }}</p>
+                    <p><strong>Role:</strong> {{ user["role"] }}</p>
+                    <p><strong>Status:</strong> {{ user["accountStatus"] }}</p>
+
+                    <a href="{{ url_for('admin.edit_user', user_id=user['userId']) }}">
+                        Edit Account
+                    </a>
+
+                    {% if user["accountStatus"] == "active" %}
+                        <form
+                            method="POST"
+                            action="{{ url_for('admin.change_user_status', user_id=user['userId']) }}"
+                        >
+                            <input type="hidden" name="status" value="inactive">
+                            <button type="submit">Deactivate</button>
+                        </form>
+                    {% else %}
+                        <form
+                            method="POST"
+                            action="{{ url_for('admin.change_user_status', user_id=user['userId']) }}"
+                        >
+                            <input type="hidden" name="status" value="active">
+                            <button type="submit">Activate</button>
+                        </form>
+                    {% endif %}
+                </div>
+            {% endfor %}
+        {% else %}
+            <p>No user accounts found.</p>
+        {% endif %}
+
+        <a href="{{ url_for('home') }}">Back to Home</a>
+    </div>
+</body>
+</html>

@@ -1,0 +1,72 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Prescriptions</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <div class="container">
+        <h1>My Prescriptions</h1>
+
+        <p>View your prescribed medications and instructions below.</p>
+
+        {% if prescriptions %}
+            {% for prescription in prescriptions %}
+                <div class="card">
+                    <h2>Prescription #{{ prescription["prescriptionId"] }}</h2>
+
+                    <p>
+                        <strong>Doctor:</strong>
+                        {{ prescription["doctorName"] }}
+                    </p>
+
+                    <p>
+                        <strong>Date:</strong>
+                        {{ prescription["creationDate"] }}
+                    </p>
+
+                    <hr>
+
+                    <h3>{{ prescription["medicationName"] }}</h3>
+
+                    <p>
+                        <strong>Dosage:</strong>
+                        {{ prescription["dosage"] }}
+                    </p>
+
+                    <p>
+                        <strong>Frequency:</strong>
+                        {{ prescription["frequency"] }}
+                    </p>
+
+                    <p>
+                        <strong>Duration:</strong>
+                        {{ prescription["duration"] }}
+                    </p>
+
+                    {% if prescription["medicationInstructions"] %}
+                        <p>
+                            <strong>Medication Instructions:</strong>
+                            {{ prescription["medicationInstructions"] }}
+                        </p>
+                    {% endif %}
+
+                    {% if prescription["prescriptionInstructions"] %}
+                        <p>
+                            <strong>General Instructions:</strong>
+                            {{ prescription["prescriptionInstructions"] }}
+                        </p>
+                    {% endif %}
+                </div>
+            {% endfor %}
+        {% else %}
+            <p>No prescriptions found.</p>
+        {% endif %}
+
+        <a href="{{ url_for('home') }}">Back to Home</a>
+    </div>
+</body>
+</html>
