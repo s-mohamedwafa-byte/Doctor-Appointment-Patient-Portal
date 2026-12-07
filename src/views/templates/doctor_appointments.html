@@ -1,0 +1,92 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Doctor Appointments - MediPortal</title>
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+
+    <div class="container">
+
+        <h1>My Patient Appointments</h1>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% for category, message in messages %}
+                <p class="{{ category }}">{{ message }}</p>
+            {% endfor %}
+        {% endwith %}
+
+        {% if appointments %}
+            <table>
+                <thead>
+                    <tr>
+                        <th>Patient Name</th>
+                        <th>Phone</th>
+                        <th>Date</th>
+                        <th>Time</th>
+                        <th>Status</th>
+                        <th>Update Status</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for item in appointments %}
+                        <tr>
+                            <td>{{ item["patientName"] }}</td>
+                            <td>{{ item["patientPhone"] or "Not provided" }}</td>
+                            <td>{{ item["date"] }}</td>
+                            <td>
+                                {{ item["startTime"] }} -
+                                {{ item["endTime"] }}
+                            </td>
+                            <td>{{ item["status"] }}</td>
+                            <td>
+                                <form method="POST"
+                                      action="{{ url_for(
+                                          'appointment.update_status',
+                                          appointment_id=item['appointmentId']
+                                      ) }}">
+
+                                    <select name="status" required>
+                                        <option value="scheduled"
+                                            {% if item["status"] == "scheduled" %}selected{% endif %}>
+                                            Scheduled
+                                        </option>
+
+                                        <option value="confirmed"
+                                            {% if item["status"] == "confirmed" %}selected{% endif %}>
+                                            Confirmed
+                                        </option>
+
+                                        <option value="completed"
+                                            {% if item["status"] == "completed" %}selected{% endif %}>
+                                            Completed
+                                        </option>
+
+                                        <option value="cancelled"
+                                            {% if item["status"] == "cancelled" %}selected{% endif %}>
+                                            Cancelled
+                                        </option>
+                                    </select>
+
+                                    <button type="submit">
+                                        Update
+                                    </button>
+                                </form>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        {% else %}
+            <p>You do not have any patient appointments yet.</p>
+        {% endif %}
+
+    </div>
+
+</body>
+</html>

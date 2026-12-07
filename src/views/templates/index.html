@@ -5,32 +5,106 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Doctor Appointment Portal</title>
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
 </head>
 <body>
+
     <div class="container">
+
         <h1>Doctor Appointment & Patient Portal</h1>
 
         <p>Welcome to our healthcare appointment system.</p>
 
         {% if session.get("user_id") %}
-    <h2>Welcome, {{ session.get("user_name") }}!</h2>
 
-    <p>You are logged in as: {{ session.get("user_role") }}</p>
+            <h2>Welcome, {{ session.get("user_name") }}!</h2>
 
-    {% if session.get("user_role") == "patient" %}
-        <p>
-            <a href="{{ url_for('auth.profile') }}">My Patient Profile</a>
-        </p>
-    {% endif %}
-
-    <p>
-        <a href="{{ url_for('auth.logout') }}">Logout</a>
-    </p>
             <p>
-                <a href="{{ url_for('auth.register') }}">Create an Account</a>
+                You are logged in as:
+                <strong>{{ session.get("user_role") }}</strong>
             </p>
+
+            {% if session.get("user_role") == "patient" %}
+
+                <h3>Patient Services</h3>
+
+                <p>
+                    <a href="{{ url_for('auth.profile') }}">
+                        My Patient Profile
+                    </a>
+                </p>
+
+                <p>
+                    <a href="{{ url_for('doctor.browse_doctors') }}">
+                        Browse Doctors
+                    </a>
+                </p>
+
+                <p>
+                    <a href="{{ url_for('appointment.patient_appointments') }}">
+                        My Appointments
+                    </a>
+                </p>
+
+            {% elif session.get("user_role") == "doctor" %}
+
+                <h3>Doctor Services</h3>
+
+                <p>
+                    <a href="{{ url_for('appointment.doctor_appointments') }}">
+                        View Patient Appointments
+                    </a>
+                </p>
+
+                <p>
+                    <a href="{{ url_for('doctor.manage_availability', doctor_id=session.get('user_id')) }}">
+                        Manage Availability
+                    </a>
+                </p>
+
+            {% elif session.get("user_role") == "admin" %}
+
+                <h3>Administrator</h3>
+
+                <p>Welcome to the administration area.</p>
+
+            {% endif %}
+
+            <hr>
+
+            <p>
+                <a href="{{ url_for('auth.logout') }}">
+                    Logout
+                </a>
+            </p>
+
+        {% else %}
+
+            <h2>Get Started</h2>
+
+            <p>
+                <a href="{{ url_for('auth.login') }}">
+                    Login
+                </a>
+            </p>
+
+            <p>
+                <a href="{{ url_for('auth.register') }}">
+                    Create an Account
+                </a>
+            </p>
+
+            <p>
+                <a href="{{ url_for('doctor.browse_doctors') }}">
+                    Browse Doctors
+                </a>
+            </p>
+
         {% endif %}
+
     </div>
+
 </body>
 </html>
