@@ -1,0 +1,117 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manage Availability - MediPortal</title>
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+
+    <div class="container">
+
+        <h1>Manage Doctor Availability</h1>
+
+        <h2>{{ doctor["fullName"] }}</h2>
+        <p>
+            <strong>Specialization:</strong>
+            {{ doctor["specialization"] }}
+        </p>
+
+        {% if message %}
+            <p>{{ message }}</p>
+        {% endif %}
+
+        <h2>Add New Appointment Slot</h2>
+
+        <form method="POST"
+              action="{{ url_for('doctor.manage_availability', doctor_id=doctor['userId']) }}">
+
+            <label for="date">Appointment Date:</label>
+            <input type="date" id="date" name="date" required>
+
+            <label for="startTime">Start Time:</label>
+            <input type="time" id="startTime" name="startTime" required>
+
+            <label for="endTime">End Time:</label>
+            <input type="time" id="endTime" name="endTime" required>
+
+            <button type="submit">Add Availability</button>
+
+        </form>
+
+        <h2>My Appointment Slots</h2>
+
+        {% if slots %}
+            <table>
+                <thead>
+                    <tr>
+                        <th>Date</th>
+                        <th>Start Time</th>
+                        <th>End Time</th>
+                        <th>Status</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for slot in slots %}
+                        <tr>
+                            <td>{{ slot["date"] }}</td>
+                            <td>{{ slot["startTime"] }}</td>
+                            <td>{{ slot["endTime"] }}</td>
+
+                            <td>
+                                {% if slot["isAvailable"] == 1 %}
+                                    Available
+                                {% else %}
+                                    Unavailable
+                                {% endif %}
+                            </td>
+
+                            <td>
+                                <form method="POST"
+                                      action="{{ url_for(
+                                          'doctor.toggle_slot_availability',
+                                          doctor_id=doctor['userId'],
+                                          slot_id=slot['slotId']
+                                      ) }}">
+
+                                    {% if slot["isAvailable"] == 1 %}
+                                        <input type="hidden"
+                                               name="isAvailable"
+                                               value="0">
+                                        <button type="submit">
+                                            Mark Unavailable
+                                        </button>
+                                    {% else %}
+                                        <input type="hidden"
+                                               name="isAvailable"
+                                               value="1">
+                                        <button type="submit">
+                                            Mark Available
+                                        </button>
+                                    {% endif %}
+
+                                </form>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        {% else %}
+            <p>No appointment slots created yet.</p>
+        {% endif %}
+
+        <br>
+
+        <a href="{{ url_for('doctor.doctor_details', doctor_id=doctor['userId']) }}">
+            Back to Doctor Details
+        </a>
+
+    </div>
+
+</body>
+</html>
