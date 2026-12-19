@@ -1,10 +1,12 @@
-
 import sqlite3
 from datetime import datetime
 from src.database.db import get_db_connection
 
 
-# Helper: Check whether an appointment slot is in the future
+# =========================
+# Helper: Check Future Slot
+# =========================
+
 def is_future_slot(slot_date, start_time):
     try:
         slot_datetime = datetime.strptime(
@@ -16,7 +18,10 @@ def is_future_slot(slot_date, start_time):
         return False
 
 
-# FR-09: Book appointment
+# =========================
+# FR-09: Book Appointment
+# =========================
+
 def book_appointment(patient_id, doctor_id, slot_id):
     connection = get_db_connection()
 
@@ -83,7 +88,10 @@ def book_appointment(patient_id, doctor_id, slot_id):
         connection.close()
 
 
-# FR-10: View patient appointments
+# =========================
+# FR-10: View Patient Appointments
+# =========================
+
 def get_patient_appointments(patient_id):
     connection = get_db_connection()
 
@@ -106,7 +114,10 @@ def get_patient_appointments(patient_id):
         connection.close()
 
 
-# FR-11: Cancel appointment
+# =========================
+# FR-11: Cancel Appointment
+# =========================
+
 def cancel_appointment(appointment_id, patient_id):
     connection = get_db_connection()
 
@@ -152,7 +163,10 @@ def cancel_appointment(appointment_id, patient_id):
         connection.close()
 
 
-# FR-12: Reschedule appointment
+# =========================
+# FR-12: Reschedule Appointment
+# =========================
+
 def reschedule_appointment(appointment_id, patient_id, new_slot_id):
     connection = get_db_connection()
 
@@ -173,7 +187,14 @@ def reschedule_appointment(appointment_id, patient_id, new_slot_id):
             connection.rollback()
             return False, "This appointment cannot be rescheduled."
 
-        # New slot must belong to the same doctor
+        # IMPORTANT:
+        # Check the current slot BEFORE checking availability.
+        # The current slot is already marked unavailable.
+        if appointment["slotId"] == new_slot_id:
+            connection.rollback()
+            return False, "This is already your current slot."
+
+        # New slot must belong to the same doctor and be available
         new_slot = connection.execute("""
             SELECT *
             FROM AvailabilitySlots
@@ -189,10 +210,6 @@ def reschedule_appointment(appointment_id, patient_id, new_slot_id):
         if not is_future_slot(new_slot["date"], new_slot["startTime"]):
             connection.rollback()
             return False, "Cannot reschedule to a past date or time."
-
-        if appointment["slotId"] == new_slot_id:
-            connection.rollback()
-            return False, "This is already your current slot."
 
         # Assign the new slot
         connection.execute("""
@@ -240,7 +257,10 @@ def reschedule_appointment(appointment_id, patient_id, new_slot_id):
         connection.close()
 
 
-# FR-14: View doctor appointments
+# =========================
+# FR-14: View Doctor Appointments
+# =========================
+
 def get_doctor_appointments(doctor_id):
     connection = get_db_connection()
 
@@ -263,7 +283,10 @@ def get_doctor_appointments(doctor_id):
         connection.close()
 
 
-# FR-15: Update appointment status
+# =========================
+# FR-15: Update Appointment Status
+# =========================
+
 def update_appointment_status(appointment_id, doctor_id, new_status):
 
     allowed_statuses = (

@@ -1,3 +1,4 @@
+```html
 {% extends "base.html" %}
 
 {% block title %}Manage Availability - MediPortal{% endblock %}
@@ -14,28 +15,39 @@
 
 <section class="manage-availability-page">
 
+    <!-- Doctor Profile -->
     <div class="card availability-profile-card">
+
         <div class="availability-doctor-avatar">
             {{ doctor["fullName"][0] | upper }}
         </div>
 
         <div>
             <h2>{{ doctor["fullName"] }}</h2>
+
             <span class="specialization-badge">
                 {{ doctor["specialization"] }}
             </span>
         </div>
+
     </div>
 
+
+    <!-- Success and Error Messages -->
     {% if message %}
-        <div class="alert alert-success availability-message">
+
+        <div class="alert alert-{{ 'success' if message_type == 'success' else 'error' }} availability-message">
             {{ message }}
         </div>
+
     {% endif %}
 
+
+    <!-- Add New Availability -->
     <div class="card add-slot-card">
 
         <div class="manage-section-heading">
+
             <div>
                 <span class="eyebrow">Scheduling</span>
                 <h2>Add New Appointment Slot</h2>
@@ -43,6 +55,7 @@
             </div>
 
             <span class="add-slot-icon">+</span>
+
         </div>
 
         <form method="POST"
@@ -54,32 +67,54 @@
             <div class="availability-form-grid">
 
                 <div class="form-group">
+
                     <label for="date">Appointment Date</label>
-                    <input type="date"
-                           id="date"
-                           name="date"
-                           required>
+
+                    <input
+                        type="date"
+                        id="date"
+                        name="date"
+                        min="{{ today }}"
+                        required
+                    >
+
                 </div>
 
+
                 <div class="form-group">
+
                     <label for="startTime">Start Time</label>
-                    <input type="time"
-                           id="startTime"
-                           name="startTime"
-                           required>
+
+                    <input
+                        type="time"
+                        id="startTime"
+                        name="startTime"
+                        required
+                    >
+
                 </div>
 
+
                 <div class="form-group">
+
                     <label for="endTime">End Time</label>
-                    <input type="time"
-                           id="endTime"
-                           name="endTime"
-                           required>
+
+                    <input
+                        type="time"
+                        id="endTime"
+                        name="endTime"
+                        required
+                    >
+
                 </div>
 
             </div>
 
-            <button type="submit" class="btn btn-primary add-slot-button">
+
+            <button
+                type="submit"
+                class="btn btn-primary add-slot-button"
+            >
                 + Add Availability
             </button>
 
@@ -87,9 +122,12 @@
 
     </div>
 
+
+    <!-- Existing Availability Slots -->
     <div class="card existing-slots-card">
 
         <div class="manage-section-heading">
+
             <div>
                 <span class="eyebrow">Your Schedule</span>
                 <h2>My Appointment Slots</h2>
@@ -99,7 +137,9 @@
             <span class="slots-count">
                 {{ slots|length }} Slots
             </span>
+
         </div>
+
 
         {% if slots %}
 
@@ -108,6 +148,7 @@
                 <table class="manage-slots-table">
 
                     <thead>
+
                         <tr>
                             <th>Date</th>
                             <th>Start Time</th>
@@ -115,65 +156,95 @@
                             <th>Status</th>
                             <th>Action</th>
                         </tr>
+
                     </thead>
+
 
                     <tbody>
 
                         {% for slot in slots %}
 
                             <tr>
-                                <td><strong>{{ slot["date"] }}</strong></td>
-
-                                <td>{{ slot["startTime"] }}</td>
-
-                                <td>{{ slot["endTime"] }}</td>
 
                                 <td>
-                                    {% if slot["isAvailable"] == 1 %}
-                                        <span class="slot-status available">
-                                            Available
-                                        </span>
-                                    {% else %}
-                                        <span class="slot-status unavailable">
-                                            Unavailable
-                                        </span>
-                                    {% endif %}
+                                    <strong>{{ slot["date"] }}</strong>
                                 </td>
 
                                 <td>
-                                    <form method="POST"
-                                          action="{{ url_for(
-                                              'doctor.toggle_slot_availability',
-                                              doctor_id=doctor['userId'],
-                                              slot_id=slot['slotId']
-                                          ) }}">
+                                    {{ slot["startTime"] }}
+                                </td>
+
+                                <td>
+                                    {{ slot["endTime"] }}
+                                </td>
+
+
+                                <td>
+
+                                    {% if slot["isAvailable"] == 1 %}
+
+                                        <span class="slot-status available">
+                                            Available
+                                        </span>
+
+                                    {% else %}
+
+                                        <span class="slot-status unavailable">
+                                            Unavailable
+                                        </span>
+
+                                    {% endif %}
+
+                                </td>
+
+
+                                <td>
+
+                                    <form
+                                        method="POST"
+                                        action="{{ url_for(
+                                            'doctor.toggle_slot_availability',
+                                            doctor_id=doctor['userId'],
+                                            slot_id=slot['slotId']
+                                        ) }}"
+                                    >
 
                                         {% if slot["isAvailable"] == 1 %}
 
-                                            <input type="hidden"
-                                                   name="isAvailable"
-                                                   value="0">
+                                            <input
+                                                type="hidden"
+                                                name="isAvailable"
+                                                value="0"
+                                            >
 
-                                            <button type="submit"
-                                                    class="btn btn-danger btn-sm">
+                                            <button
+                                                type="submit"
+                                                class="btn btn-danger btn-sm"
+                                            >
                                                 Mark Unavailable
                                             </button>
 
                                         {% else %}
 
-                                            <input type="hidden"
-                                                   name="isAvailable"
-                                                   value="1">
+                                            <input
+                                                type="hidden"
+                                                name="isAvailable"
+                                                value="1"
+                                            >
 
-                                            <button type="submit"
-                                                    class="btn btn-primary btn-sm">
+                                            <button
+                                                type="submit"
+                                                class="btn btn-primary btn-sm"
+                                            >
                                                 Mark Available
                                             </button>
 
                                         {% endif %}
 
                                     </form>
+
                                 </td>
+
                             </tr>
 
                         {% endfor %}
@@ -184,24 +255,36 @@
 
             </div>
 
+
         {% else %}
 
             <div class="availability-no-slots">
+
                 <h3>No Appointment Slots Yet</h3>
-                <p>Create your first appointment slot using the form above.</p>
+
+                <p>
+                    Create your first appointment slot using the form above.
+                </p>
+
             </div>
 
         {% endif %}
 
     </div>
 
-    <a href="{{ url_for(
-        'doctor.doctor_details',
-        doctor_id=doctor['userId']
-    ) }}" class="back-link">
-        ← Back to Doctor Details
+
+    <!-- Navigation -->
+    <a
+        href="{{ url_for(
+            'doctor.doctor_details',
+            doctor_id=doctor['userId']
+        ) }}"
+        class="back-link"
+    >
+        Back to Doctor Details
     </a>
 
 </section>
 
 {% endblock %}
+```
