@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+
+{% block title %}Admin Dashboard - MediPortal{% endblock %}
+
+{% block content %}
+
+<section class="page-heading">
+    <div>
+        <span class="eyebrow">MediPortal Administration</span>
+        <h1>Administrator Dashboard</h1>
+        <p>Manage users, accounts and system information.</p>
+    </div>
+</section>
+
+<div class="admin-welcome-card card">
+    <div>
+        <h2>Welcome, {{ session.get('user_name', 'Administrator') }}!</h2>
+        <p>
+            Manage patients, doctors, accounts and system users
+            from your administration dashboard.
+        </p>
+    </div>
+    <div class="admin-welcome-icon">✚</div>
+</div>
+
+<section class="admin-dashboard-grid">
+
+    <div class="card admin-dashboard-card">
+        <div class="admin-dashboard-icon">👥</div>
+        <h3>Manage Users</h3>
+        <p>View, search and manage registered patients and doctors.</p>
+        <a href="{{ url_for('admin.manage_users') }}" class="btn btn-primary">
+            Manage Users
+        </a>
+    </div>
+
+    <div class="card admin-dashboard-card">
+        <div class="admin-dashboard-icon">📋</div>
+        <h3>System Users</h3>
+        <p>View all registered system accounts, including administrators.</p>
+        <a href="{{ url_for('admin.system_users') }}" class="btn btn-primary">
+            View System Users
+        </a>
+    </div>
+
+    <div class="card admin-dashboard-card">
+        <div class="admin-dashboard-icon">✏️</div>
+        <h3>Edit Accounts</h3>
+        <p>Search for an account and update its information.</p>
+        <a href="{{ url_for('admin.manage_users') }}" class="btn btn-primary">
+            Edit Accounts
+        </a>
+    </div>
+
+    <div class="card admin-dashboard-card">
+        <div class="admin-dashboard-icon">⚙️</div>
+        <h3>Account Status</h3>
+        <p>Activate or deactivate patient and doctor accounts.</p>
+        <a href="{{ url_for('admin.manage_users') }}" class="btn btn-primary">
+            Manage Status
+        </a>
+    </div>
+
+</section>
+
+{% endblock %}

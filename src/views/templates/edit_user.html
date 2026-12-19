@@ -1,55 +1,95 @@
+{% extends "base.html" %}
 
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Edit User Account</title>
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
-</head>
-<body>
-    <div class="container">
+{% block title %}Edit User - MediPortal{% endblock %}
+
+{% block content %}
+
+<section class="page-heading">
+    <div>
+        <span class="eyebrow">Admin Dashboard</span>
         <h1>Edit User Account</h1>
+        <p>Update the user's account information.</p>
+    </div>
+</section>
+
+<section class="edit-user-section">
+
+    <div class="card edit-user-card">
+
+        <div class="edit-user-header">
+            <div class="edit-user-icon">✎</div>
+            <div>
+                <h2>Account Information</h2>
+                <p>Modify the details below and save your changes.</p>
+            </div>
+        </div>
+
+        <div class="edit-user-divider"></div>
 
         {% with messages = get_flashed_messages(with_categories=true) %}
             {% if messages %}
                 {% for category, message in messages %}
-                    <p class="{{ category }}">{{ message }}</p>
+                    <div class="alert alert-{{ category }}">
+                        {{ message }}
+                    </div>
                 {% endfor %}
             {% endif %}
         {% endwith %}
 
         <form method="POST">
-            <label for="fullName">Full Name</label>
-            <input
-                type="text"
-                id="fullName"
-                name="fullName"
-                value="{{ user['fullName'] }}"
-                required
-            >
 
-            <label for="email">Email</label>
-            <input
-                type="email"
-                id="email"
-                name="email"
-                value="{{ user['email'] }}"
-                required
-            >
+            <div class="form-group">
+                <label for="fullName">Full Name</label>
+                <input
+                    type="text"
+                    id="fullName"
+                    name="fullName"
+                    value="{{ user['fullName'] }}"
+                    placeholder="Enter full name"
+                    required
+                >
+            </div>
 
-            <label for="phoneNumber">Phone Number</label>
-            <input
-                type="text"
-                id="phoneNumber"
-                name="phoneNumber"
-                value="{{ user['phoneNumber'] or '' }}"
-            >
+            <div class="form-group">
+                <label for="email">Email Address</label>
+                <input
+                    type="email"
+                    id="email"
+                    name="email"
+                    value="{{ user['email'] }}"
+                    placeholder="Enter email address"
+                    required
+                >
+            </div>
 
-            <button type="submit">Save Changes</button>
+            <div class="form-group">
+                <label for="phoneNumber">Phone Number</label>
+                <input
+                    type="text"
+                    id="phoneNumber"
+                    name="phoneNumber"
+                    value="{{ user['phoneNumber'] or '' }}"
+                    placeholder="Enter phone number"
+                >
+            </div>
+
+            <div class="edit-user-actions">
+
+                <a href="{{ url_for('admin.manage_users') }}"
+                   class="btn btn-outline">
+                    Cancel
+                </a>
+
+                <button type="submit" class="btn btn-primary">
+                    Save Changes
+                </button>
+
+            </div>
+
         </form>
 
-        <a href="{{ url_for('admin.manage_users') }}">Back to User Accounts</a>
     </div>
-</body>
-</html>
+
+</section>
+
+{% endblock %}

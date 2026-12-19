@@ -1,87 +1,99 @@
+{% extends "base.html" %}
 
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>My Appointments - MediPortal</title>
-    <link rel="stylesheet"
-          href="{{ url_for('static', filename='css/style.css') }}">
-</head>
-<body>
+{% block title %}My Appointments - MediPortal{% endblock %}
 
-    <div class="container">
+{% block content %}
 
+<section class="page-heading">
+    <div>
+        <span class="eyebrow">Patient Portal</span>
         <h1>My Appointments</h1>
+        <p>Review and manage your medical appointments.</p>
+    </div>
+</section>
 
-        {% with messages = get_flashed_messages(with_categories=true) %}
-            {% for category, message in messages %}
-                <p class="{{ category }}">{{ message }}</p>
-            {% endfor %}
-        {% endwith %}
+<div class="card appointments-table-card">
 
-        {% if appointments %}
-            <table>
-                <thead>
-                    <tr>
-                        <th>Doctor</th>
-                        <th>Specialization</th>
-                        <th>Date</th>
-                        <th>Time</th>
-                        <th>Status</th>
-                        <th>Actions</th>
-                    </tr>
-                </thead>
+    {% if appointments %}
 
-                <tbody>
-                    {% for item in appointments %}
-                        <tr>
-                            <td>{{ item["doctorName"] }}</td>
-                            <td>{{ item["specialization"] }}</td>
-                            <td>{{ item["date"] }}</td>
-                            <td>
-                                {{ item["startTime"] }} -
-                                {{ item["endTime"] }}
-                            </td>
-                            <td>{{ item["status"] }}</td>
-                            <td>
-                                {% if item["status"] in ["scheduled", "confirmed"] %}
+    <div class="table-responsive">
+        <table>
+            <thead>
+                <tr>
+                    <th>Doctor</th>
+                    <th>Specialization</th>
+                    <th>Date</th>
+                    <th>Time</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
 
-                                    <form method="POST"
-                                          action="{{ url_for(
-                                              'appointment.cancel_patient_appointment',
-                                              appointment_id=item['appointmentId']
-                                          ) }}">
-                                        <button type="submit">
-                                            Cancel
-                                        </button>
-                                    </form>
+            <tbody>
+                {% for item in appointments %}
+                <tr>
+                    <td>{{ item["doctorName"] }}</td>
+                    <td>{{ item["specialization"] }}</td>
+                    <td>{{ item["date"] }}</td>
+                    <td>
+                        {{ item["startTime"] }} - {{ item["endTime"] }}
+                    </td>
+                    <td>{{ item["status"] }}</td>
+                    <td>
+                        {% if item["status"] in ["scheduled", "confirmed"] %}
 
-                                    <a href="{{ url_for(
-                                        'appointment.reschedule_patient_appointment',
-                                        appointment_id=item['appointmentId']
-                                    ) }}">
-                                        Reschedule
-                                    </a>
+                        <form class="action-form"
+                              method="POST"
+                              action="{{ url_for(
+                                  'appointment.cancel_patient_appointment',
+                                  appointment_id=item['appointmentId']
+                              ) }}">
+                            <button type="submit" class="btn btn-outline">
+                                Cancel
+                            </button>
+                        </form>
 
-                                {% else %}
-                                    No actions available
-                                {% endif %}
-                            </td>
-                        </tr>
-                    {% endfor %}
-                </tbody>
-            </table>
+                        <a class="action-link"
+                           href="{{ url_for(
+                               'appointment.reschedule_patient_appointment',
+                               appointment_id=item['appointmentId']
+                           ) }}">
+                            Reschedule
+                        </a>
 
-        {% else %}
-            <p>You do not have any appointments yet.</p>
-        {% endif %}
-
-        <a href="{{ url_for('doctor.browse_doctors') }}"></a>
-            Browse Doctors
-        </a>
-
+                        {% else %}
+                            No actions available
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
     </div>
 
-</body>
-</html>
+    {% else %}
+
+    <div class="empty-state">
+        <h3>No Appointments Yet</h3>
+        <p>You do not have any appointments currently.</p>
+        <a href="{{ url_for('doctor.browse_doctors') }}"
+           class="btn btn-primary">
+            Find a Doctor
+        </a>
+    </div>
+
+    {% endif %}
+
+</div>
+
+<div class="navigation-buttons">
+    <a href="{{ url_for('patient_dashboard') }}" class="btn btn-outline">
+        Back to Dashboard
+    </a>
+
+    <a href="{{ url_for('doctor.browse_doctors') }}" class="btn btn-primary">
+        Browse Doctors
+    </a>
+</div>
+
+{% endblock %}

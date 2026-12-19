@@ -1,17 +1,19 @@
+{% extends "base.html" %}
 
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>System User Information</title>
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
-</head>
-<body>
-    <div class="container">
+{% block title %}System User Information | MediPortal{% endblock %}
+
+{% block content %}
+
+<div class="page-header">
+    <div>
         <h1>System User Information</h1>
-        <p>View all registered users in the system.</p>
+        <p class="text-muted">View all registered users in the system.</p>
+    </div>
+</div>
 
+<div class="card">
+
+    <div class="table-responsive">
         <table>
             <thead>
                 <tr>
@@ -22,26 +24,48 @@
                     <th>Account Status</th>
                 </tr>
             </thead>
+
             <tbody>
                 {% for user in users %}
                 <tr>
                     <td>{{ user.userId }}</td>
                     <td>{{ user.fullName }}</td>
                     <td>{{ user.email }}</td>
-                    <td>{{ user.role }}</td>
-                    <td>{{ user.accountStatus }}</td>
+                    <td>
+                        <span class="specialization-badge">
+                            {{ user.role|capitalize }}
+                        </span>
+                    </td>
+                    <td>
+                        {% if user.accountStatus == "active" %}
+                            <span class="status-badge status-active">Active</span>
+                        {% else %}
+                            <span class="status-badge status-inactive">Inactive</span>
+                        {% endif %}
+                    </td>
                 </tr>
+
                 {% else %}
                 <tr>
-                    <td colspan="5">No registered users found.</td>
+                    <td colspan="5" class="empty-table-message">
+                        No registered users found.
+                    </td>
                 </tr>
                 {% endfor %}
             </tbody>
         </table>
-
-        <a href="{{ url_for('admin.manage_users') }}">Back to Manage Users</a>
-        <br>
-        <a href="{{ url_for('home') }}">Back Home</a>
     </div>
-</body>
-</html>
+
+</div>
+
+<div class="page-actions">
+    <a href="{{ url_for('admin.manage_users') }}" class="btn btn-primary">
+        Back to Manage Users
+    </a>
+
+    <a href="{{ url_for('home') }}" class="btn btn-outline">
+        Back Home
+    </a>
+</div>
+
+{% endblock %}

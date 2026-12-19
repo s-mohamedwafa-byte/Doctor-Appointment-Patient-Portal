@@ -1,7 +1,10 @@
 
 from datetime import date, datetime
 
-from flask import Blueprint, render_template, request, redirect, url_for
+from flask import (
+    Blueprint, render_template, request,
+    redirect, url_for, flash, session
+)
 
 from src.models.doctor_model import (
     get_all_doctors,
@@ -16,9 +19,14 @@ from src.models.doctor_model import (
 doctor = Blueprint("doctor", __name__)
 
 
-# FR-05 and FR-06: Browse and Search Doctors
+# =========================
+# FR-05 and FR-06:
+# Browse and Search Doctors
+# =========================
+
 @doctor.route("/doctors")
 def browse_doctors():
+
     search_term = request.args.get("search", "").strip()
 
     if search_term:
@@ -33,9 +41,13 @@ def browse_doctors():
     )
 
 
+# =========================
 # FR-07: View Doctor Details
+# =========================
+
 @doctor.route("/doctors/<int:doctor_id>")
 def doctor_details(doctor_id):
+
     selected_doctor = get_doctor_by_id(doctor_id)
 
     if selected_doctor is None:
@@ -47,9 +59,13 @@ def doctor_details(doctor_id):
     )
 
 
-# FR-08: View Available Appointment Slots
+# =========================
+# FR-08: View Available Slots
+# =========================
+
 @doctor.route("/doctors/<int:doctor_id>/availability")
 def doctor_availability(doctor_id):
+
     selected_doctor = get_doctor_by_id(doctor_id)
 
     if selected_doctor is None:
@@ -64,12 +80,34 @@ def doctor_availability(doctor_id):
     )
 
 
+# =========================
 # FR-13: Manage Doctor Availability
+# =========================
+
 @doctor.route(
     "/doctors/<int:doctor_id>/manage-availability",
     methods=["GET", "POST"]
 )
 def manage_availability(doctor_id):
+
+    # Check login
+    if "user_id" not in session:
+        flash("Please login first.", "error")
+        return redirect(url_for("auth.login"))
+
+    # Only doctors can manage availability
+    if session.get("user_role") != "doctor":
+        flash("Access denied. Doctors only.", "error")
+        return redirect(url_for("home"))
+
+    # Doctors can only manage their own availability
+    if int(session["user_id"]) != doctor_id:
+        flash(
+            "You can only manage your own availability.",
+            "error"
+        )
+        return redirect(url_for("doctor_dashboard"))
+
     selected_doctor = get_doctor_by_id(doctor_id)
 
     if selected_doctor is None:
@@ -79,17 +117,21 @@ def manage_availability(doctor_id):
     message_type = None
 
     if request.method == "POST":
+
         slot_date = request.form.get("date", "").strip()
         start_time = request.form.get("startTime", "").strip()
         end_time = request.form.get("endTime", "").strip()
 
         try:
+
             datetime.strptime(slot_date, "%Y-%m-%d")
             datetime.strptime(start_time, "%H:%M")
             datetime.strptime(end_time, "%H:%M")
 
             if slot_date < date.today().isoformat():
-                raise ValueError("Date cannot be in the past.")
+                raise ValueError(
+                    "Date cannot be in the past."
+                )
 
             if start_time >= end_time:
                 raise ValueError(
@@ -103,9 +145,12 @@ def manage_availability(doctor_id):
                 end_time
             )
 
-            message_type = "success" if success else "error"
+            message_type = (
+                "success" if success else "error"
+            )
 
         except ValueError as error:
+
             message = str(error)
             message_type = "error"
 
@@ -118,11 +163,35 @@ def manage_availability(doctor_id):
         message=message,
         message_type=message_type
     )
+
+
+# =========================
+# Toggle Slot Availability
+# =========================
+
 @doctor.route(
     "/doctors/<int:doctor_id>/slots/<int:slot_id>/availability",
     methods=["POST"]
 )
 def toggle_slot_availability(doctor_id, slot_id):
+
+    # Check login
+    if "user_id" not in session:
+        flash("Please login first.", "error")
+        return redirect(url_for("auth.login"))
+
+    # Only doctors can change availability
+    if session.get("user_role") != "doctor":
+        flash("Access denied. Doctors only.", "error")
+        return redirect(url_for("home"))
+
+    # Prevent doctors from modifying another doctor's slots
+    if int(session["user_id"]) != doctor_id:
+        flash(
+            "You can only manage your own availability.",
+            "error"
+        )
+        return redirect(url_for("doctor_dashboard"))
 
     selected_doctor = get_doctor_by_id(doctor_id)
 
@@ -143,6 +212,14 @@ def toggle_slot_availability(doctor_id, slot_id):
     if not updated:
         return "Slot not found", 404
 
+    flash(
+        "Availability updated successfully.",
+        "success"
+    )
+
     return redirect(
-        url_for("doctor.manage_availability", doctor_id=doctor_id)
+        url_for(
+            "doctor.manage_availability",
+            doctor_id=doctor_id
+        )
     )

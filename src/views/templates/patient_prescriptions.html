@@ -1,72 +1,106 @@
+{% extends "base.html" %}
 
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>My Prescriptions</title>
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
-</head>
-<body>
-    <div class="container">
+{% block title %}My Prescriptions - MediPortal{% endblock %}
+
+{% block content %}
+
+<section class="page-heading">
+    <div>
+        <span class="eyebrow">Patient Records</span>
         <h1>My Prescriptions</h1>
-
         <p>View your prescribed medications and instructions below.</p>
+    </div>
+</section>
 
-        {% if prescriptions %}
+<section class="prescriptions-section">
+
+    {% if prescriptions %}
+
+        <div class="prescriptions-grid">
+
             {% for prescription in prescriptions %}
-                <div class="card">
-                    <h2>Prescription #{{ prescription["prescriptionId"] }}</h2>
 
-                    <p>
-                        <strong>Doctor:</strong>
-                        {{ prescription["doctorName"] }}
-                    </p>
+                <div class="card prescription-card">
 
-                    <p>
-                        <strong>Date:</strong>
-                        {{ prescription["creationDate"] }}
-                    </p>
+                    <div class="prescription-header">
+                        <div>
+                            <span class="eyebrow">Prescription</span>
+                            <h2>#{{ prescription["prescriptionId"] }}</h2>
+                        </div>
 
-                    <hr>
+                        <span class="status-badge status-confirmed">
+                            Prescribed
+                        </span>
+                    </div>
 
-                    <h3>{{ prescription["medicationName"] }}</h3>
+                    <div class="prescription-meta">
+                        <div>
+                            <small>Doctor</small>
+                            <strong>{{ prescription["doctorName"] }}</strong>
+                        </div>
 
-                    <p>
-                        <strong>Dosage:</strong>
-                        {{ prescription["dosage"] }}
-                    </p>
+                        <div>
+                            <small>Date</small>
+                            <strong>{{ prescription["creationDate"] }}</strong>
+                        </div>
+                    </div>
 
-                    <p>
-                        <strong>Frequency:</strong>
-                        {{ prescription["frequency"] }}
-                    </p>
+                    <div class="prescription-medication">
+                        <span class="eyebrow">Medication</span>
+                        <h3>{{ prescription["medicationName"] }}</h3>
 
-                    <p>
-                        <strong>Duration:</strong>
-                        {{ prescription["duration"] }}
-                    </p>
+                        <div class="medication-details">
+                            <div>
+                                <small>Dosage</small>
+                                <strong>{{ prescription["dosage"] }}</strong>
+                            </div>
+
+                            <div>
+                                <small>Frequency</small>
+                                <strong>{{ prescription["frequency"] }}</strong>
+                            </div>
+
+                            <div>
+                                <small>Duration</small>
+                                <strong>{{ prescription["duration"] }}</strong>
+                            </div>
+                        </div>
+                    </div>
 
                     {% if prescription["medicationInstructions"] %}
-                        <p>
-                            <strong>Medication Instructions:</strong>
-                            {{ prescription["medicationInstructions"] }}
-                        </p>
+                        <div class="prescription-instructions">
+                            <strong>Medication Instructions</strong>
+                            <p>{{ prescription["medicationInstructions"] }}</p>
+                        </div>
                     {% endif %}
 
                     {% if prescription["prescriptionInstructions"] %}
-                        <p>
-                            <strong>General Instructions:</strong>
-                            {{ prescription["prescriptionInstructions"] }}
-                        </p>
+                        <div class="prescription-instructions">
+                            <strong>General Instructions</strong>
+                            <p>{{ prescription["prescriptionInstructions"] }}</p>
+                        </div>
                     {% endif %}
-                </div>
-            {% endfor %}
-        {% else %}
-            <p>No prescriptions found.</p>
-        {% endif %}
 
-        <a href="{{ url_for('home') }}">Back to Home</a>
-    </div>
-</body>
-</html>
+                </div>
+
+            {% endfor %}
+
+        </div>
+
+    {% else %}
+
+        <div class="card prescriptions-empty-state">
+            <div class="prescription-empty-icon">+</div>
+            <h2>No Prescriptions Found</h2>
+            <p>Your prescribed medications will appear here when a doctor creates a prescription for you.</p>
+
+            <a href="{{ url_for('home') }}" class="btn btn-primary">
+                Back to Home
+            </a>
+        </div>
+
+    {% endif %}
+
+</section>
+
+{% endblock %}
