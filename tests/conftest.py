@@ -1,20 +1,23 @@
-
 import sqlite3
+import sys
 from pathlib import Path
 
 import pytest
 
-from src.models import user_model
+# Add the project root to Python's import path.
+PROJECT_ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(PROJECT_ROOT))
+
+from src.models import user_model, doctor_model
 
 
 @pytest.fixture
 def isolated_database(tmp_path, monkeypatch):
-    # Create a separate temporary database for every test.
     database_path = tmp_path / "test_portal.db"
 
-    # Load the actual project schema.
-    project_root = Path(__file__).resolve().parents[1]
-    schema_path = project_root / "src" / "database" / "schema.sql"
+    schema_path = (
+        PROJECT_ROOT / "src" / "database" / "schema.sql"
+    )
 
     connection = sqlite3.connect(str(database_path))
     connection.execute("PRAGMA foreign_keys = ON")
@@ -23,7 +26,6 @@ def isolated_database(tmp_path, monkeypatch):
     )
     connection.close()
 
-    # Redirect user_model database connections to the test database.
     def get_test_connection():
         db = sqlite3.connect(str(database_path))
         db.row_factory = sqlite3.Row
@@ -32,6 +34,12 @@ def isolated_database(tmp_path, monkeypatch):
 
     monkeypatch.setattr(
         user_model,
+        "get_db_connection",
+        get_test_connection
+    )
+
+    monkeypatch.setattr(
+        doctor_model,
         "get_db_connection",
         get_test_connection
     )
