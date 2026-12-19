@@ -1,0 +1,143 @@
+{% extends "base.html" %}
+
+{% block title %}Patient Dashboard - MediPortal{% endblock %}
+
+{% block content %}
+
+<main class="patient-dashboard">
+
+    <section class="patient-welcome">
+
+        <div class="patient-welcome-content">
+
+            <span class="patient-welcome-label">
+                PATIENT PORTAL
+            </span>
+
+            <h1>
+                Welcome back,
+                <span>{{ session.get('user_name') }}!</span>
+            </h1>
+
+            <p>
+                Your healthcare journey starts here.
+                Manage your appointments, explore doctors,
+                and keep your medical information organized.
+            </p>
+
+            <a href="{{ url_for('doctor.browse_doctors') }}"
+               class="btn patient-primary-btn">
+                Find a Doctor →
+            </a>
+
+        </div>
+
+        <div class="patient-welcome-art">
+            <div class="patient-art-circle">
+                <span>✚</span>
+            </div>
+            <p>Your Health, Our Priority.</p>
+        </div>
+
+    </section>
+
+    <section class="patient-section-heading">
+
+        <div>
+            <span class="patient-section-label">
+                YOUR PERSONAL SPACE
+            </span>
+
+            <h2>Your Healthcare Dashboard</h2>
+
+            <p>
+                Everything you need to manage your healthcare
+                in one convenient place.
+            </p>
+        </div>
+
+    </section>
+
+    <section class="patient-services-grid">
+
+        <a href="{{ url_for('doctor.browse_doctors') }}"
+           class="patient-service-card">
+
+            <div class="patient-card-icon icon-doctors">🩺</div>
+            <span class="patient-card-tag">EXPLORE</span>
+            <h3>Browse Doctors</h3>
+            <p>Discover doctors and explore medical specializations.</p>
+            <span class="patient-card-link">Explore Doctors →</span>
+
+        </a>
+
+        <a href="{{ url_for('appointment.patient_appointments') }}"
+           class="patient-service-card">
+
+            <div class="patient-card-icon icon-appointments">📅</div>
+            <span class="patient-card-tag">SCHEDULE</span>
+            <h3>My Appointments</h3>
+            <p>Review upcoming appointments and manage your bookings.</p>
+            <span class="patient-card-link">View Appointments →</span>
+
+        </a>
+
+        <a href="{{ url_for('medical_history.patient_medical_history') }}"
+           class="patient-service-card">
+
+            <div class="patient-card-icon icon-history">📋</div>
+            <span class="patient-card-tag">YOUR RECORDS</span>
+            <h3>Medical History</h3>
+            <p>Access your recorded medical history and information.</p>
+            <span class="patient-card-link">View Medical History →</span>
+
+        </a>
+
+        <a href="{{ url_for('patient_prescription.view_prescriptions') }}"
+           class="patient-service-card">
+
+            <div class="patient-card-icon icon-prescriptions">💊</div>
+            <span class="patient-card-tag">MEDICATION</span>
+            <h3>My Prescriptions</h3>
+            <p>Review prescriptions issued by your doctors.</p>
+            <span class="patient-card-link">View Prescriptions →</span>
+
+        </a>
+
+        <a href="{{ url_for('auth.profile') }}"
+           class="patient-service-card">
+
+            <div class="patient-card-icon icon-profile">👤</div>
+            <span class="patient-card-tag">ACCOUNT</span>
+            <h3>My Profile</h3>
+            <p>View and update your personal account information.</p>
+            <span class="patient-card-link">Manage Profile →</span>
+
+        </a>
+
+    </section>
+
+    <section class="patient-bottom-panel">
+
+        <div>
+            <span class="patient-bottom-icon">✚</span>
+        </div>
+
+        <div class="patient-bottom-content">
+            <h3>Your Healthcare, All in One Place</h3>
+            <p>
+                MediPortal helps you stay connected with your
+                healthcare providers and keep your information organized.
+            </p>
+        </div>
+
+        <a href="{{ url_for('doctor.browse_doctors') }}"
+           class="btn patient-bottom-btn">
+            Get Started →
+        </a>
+
+    </section>
+
+</main>
+
+{% endblock %}

@@ -1,92 +1,114 @@
+{% extends "base.html" %}
 
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Doctor Appointments - MediPortal</title>
-    <link rel="stylesheet"
-          href="{{ url_for('static', filename='css/style.css') }}">
-</head>
-<body>
+{% block title %}Patient Appointments - MediPortal{% endblock %}
 
-    <div class="container">
+{% block content %}
 
+<section class="page-heading">
+    <div>
+        <span class="eyebrow">Doctor Dashboard</span>
         <h1>My Patient Appointments</h1>
-
-        {% with messages = get_flashed_messages(with_categories=true) %}
-            {% for category, message in messages %}
-                <p class="{{ category }}">{{ message }}</p>
-            {% endfor %}
-        {% endwith %}
-
-        {% if appointments %}
-            <table>
-                <thead>
-                    <tr>
-                        <th>Patient Name</th>
-                        <th>Phone</th>
-                        <th>Date</th>
-                        <th>Time</th>
-                        <th>Status</th>
-                        <th>Update Status</th>
-                    </tr>
-                </thead>
-
-                <tbody>
-                    {% for item in appointments %}
-                        <tr>
-                            <td>{{ item["patientName"] }}</td>
-                            <td>{{ item["patientPhone"] or "Not provided" }}</td>
-                            <td>{{ item["date"] }}</td>
-                            <td>
-                                {{ item["startTime"] }} -
-                                {{ item["endTime"] }}
-                            </td>
-                            <td>{{ item["status"] }}</td>
-                            <td>
-                                <form method="POST"
-                                      action="{{ url_for(
-                                          'appointment.update_status',
-                                          appointment_id=item['appointmentId']
-                                      ) }}">
-
-                                    <select name="status" required>
-                                        <option value="scheduled"
-                                            {% if item["status"] == "scheduled" %}selected{% endif %}>
-                                            Scheduled
-                                        </option>
-
-                                        <option value="confirmed"
-                                            {% if item["status"] == "confirmed" %}selected{% endif %}>
-                                            Confirmed
-                                        </option>
-
-                                        <option value="completed"
-                                            {% if item["status"] == "completed" %}selected{% endif %}>
-                                            Completed
-                                        </option>
-
-                                        <option value="cancelled"
-                                            {% if item["status"] == "cancelled" %}selected{% endif %}>
-                                            Cancelled
-                                        </option>
-                                    </select>
-
-                                    <button type="submit">
-                                        Update
-                                    </button>
-                                </form>
-                            </td>
-                        </tr>
-                    {% endfor %}
-                </tbody>
-            </table>
-        {% else %}
-            <p>You do not have any patient appointments yet.</p>
-        {% endif %}
-
+        <p>View patient bookings and manage appointment statuses.</p>
     </div>
+</section>
 
-</body>
-</html>
+<section class="doctor-appointments-section">
+
+    {% if appointments %}
+
+        <div class="appointments-summary">
+            <div class="card appointment-summary-card">
+                <span class="eyebrow">Total Appointments</span>
+                <h2>{{ appointments|length }}</h2>
+                <p>Patient bookings</p>
+            </div>
+        </div>
+
+        <div class="card doctor-appointments-card">
+
+            <div class="appointments-table-heading">
+                <h2>Appointment Records</h2>
+                <span>{{ appointments|length }} records</span>
+            </div>
+
+            <div class="table-responsive">
+                <table class="doctor-appointments-table">
+                    <thead>
+                        <tr>
+                            <th>Patient</th>
+                            <th>Phone</th>
+                            <th>Date</th>
+                            <th>Time</th>
+                            <th>Status</th>
+                            <th>Update Status</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        {% for item in appointments %}
+                            <tr>
+                                <td><strong>{{ item["patientName"] }}</strong></td>
+                                <td>{{ item["patientPhone"] or "Not provided" }}</td>
+                                <td>{{ item["date"] }}</td>
+                                <td>{{ item["startTime"] }} - {{ item["endTime"] }}</td>
+
+                                <td>
+                                    <span class="appointment-status-badge status-{{ item['status'] }}">
+                                        {{ item["status"] | title }}
+                                    </span>
+                                </td>
+
+                                <td>
+                                    <form method="POST"
+                                          action="{{ url_for(
+                                              'appointment.update_status',
+                                              appointment_id=item['appointmentId']
+                                          ) }}"
+                                          class="update-appointment-form">
+
+                                        <select name="status" required>
+                                            <option value="scheduled"
+                                                {% if item["status"] == "scheduled" %}selected{% endif %}>
+                                                Scheduled
+                                            </option>
+                                            <option value="confirmed"
+                                                {% if item["status"] == "confirmed" %}selected{% endif %}>
+                                                Confirmed
+                                            </option>
+                                            <option value="completed"
+                                                {% if item["status"] == "completed" %}selected{% endif %}>
+                                                Completed
+                                            </option>
+                                            <option value="cancelled"
+                                                {% if item["status"] == "cancelled" %}selected{% endif %}>
+                                                Cancelled
+                                            </option>
+                                        </select>
+
+                                        <button type="submit" class="btn btn-primary btn-sm">
+                                            Update
+                                        </button>
+
+                                    </form>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+        </div>
+
+    {% else %}
+
+        <div class="card doctor-appointments-empty">
+            <div class="appointments-empty-icon">+</div>
+            <h2>No Patient Appointments Yet</h2>
+            <p>When patients book appointments with you, they will appear here.</p>
+        </div>
+
+    {% endif %}
+
+</section>
+
+{% endblock %}

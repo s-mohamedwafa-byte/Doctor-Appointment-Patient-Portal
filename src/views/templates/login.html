@@ -4,37 +4,195 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Login - MediPortal</title>
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+
+    <meta name="theme-color" content="#087f8c">
+
+    <title>Login | MediPortal</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
 </head>
-<body>
 
-    <div class="container">
-        <h1>MediPortal</h1>
-        <h2>Login to Your Account</h2>
+<body class="auth-body">
 
-        {% with messages = get_flashed_messages(with_categories=true) %}
-            {% for category, message in messages %}
-                <div class="{{ category }}">{{ message }}</div>
-            {% endfor %}
-        {% endwith %}
+    <main class="auth-page">
 
-        <form method="POST" action="{{ url_for('auth.login') }}">
+        <!-- LEFT SIDE: LOGIN FORM -->
+        <section class="auth-card">
 
-            <label for="email">Email Address</label>
-            <input type="email" id="email" name="email" required>
+            <a href="/" class="auth-brand">
+                <span class="brand-icon">✚</span>
+                <span>MediPortal</span>
+            </a>
 
-            <label for="password">Password</label>
-            <input type="password" id="password" name="password" required>
+            <div class="auth-heading">
+                <span class="auth-label">WELCOME BACK</span>
 
-            <button type="submit">Login</button>
+                <h1>Login to your account</h1>
 
-        </form>
+                <p>
+                    Welcome back! Please enter your details
+                    to access your healthcare portal.
+                </p>
+            </div>
 
-        <p>Don't have an account?
-            <a href="{{ url_for('auth.register') }}">Register here</a>
-        </p>
-    </div>
+            <!-- FLASH MESSAGES -->
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% for category, message in messages %}
+                    <div class="alert {{ category }}" role="alert">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            {% endwith %}
+
+            <!-- LOGIN FORM -->
+            <form method="POST"
+                  action="{{ url_for('auth.login') }}"
+                  class="auth-form">
+
+                <div class="form-field">
+
+                    <label for="email">Email Address</label>
+
+                    <input
+                        type="email"
+                        id="email"
+                        name="email"
+                        placeholder="Enter your email address"
+                        autocomplete="email"
+                        required>
+
+                </div>
+
+                <div class="form-field">
+
+                    <div class="password-label">
+                        <label for="password">Password</label>
+                    </div>
+
+                    <div class="password-wrapper">
+
+                        <input
+                            type="password"
+                            id="password"
+                            name="password"
+                            placeholder="Enter your password"
+                            autocomplete="current-password"
+                            required>
+
+                        <button
+                            type="button"
+                            class="password-toggle"
+                            onclick="togglePassword()"
+                            aria-label="Show password"
+                            id="passwordToggle">
+                            Show
+                        </button>
+
+                    </div>
+
+                </div>
+
+                <button type="submit" class="auth-submit">
+                    Login to MediPortal
+                    <span>→</span>
+                </button>
+
+            </form>
+
+            <div class="auth-divider">
+                <span>NEW TO MEDIPORTAL?</span>
+            </div>
+
+            <p class="auth-footer">
+                Don't have an account?
+
+                <a href="{{ url_for('auth.register') }}">
+                    Create an account
+                </a>
+            </p>
+
+            <a href="/" class="back-home">
+                ← Back to Homepage
+            </a>
+
+        </section>
+
+
+        <!-- RIGHT SIDE: WELCOME PANEL -->
+        <aside class="auth-visual">
+
+            <div class="visual-decoration visual-circle-one"></div>
+            <div class="visual-decoration visual-circle-two"></div>
+
+            <div class="visual-content">
+
+                <div class="visual-icon">✚</div>
+
+                <span class="visual-eyebrow">
+                    YOUR HEALTHCARE PARTNER
+                </span>
+
+                <h2>
+                    Better Healthcare.
+                    <br>
+                    <span>One Platform.</span>
+                </h2>
+
+                <p>
+                    Manage your appointments, connect with doctors,
+                    and access your healthcare information
+                    through one simple platform.
+                </p>
+
+                <div class="visual-features">
+
+                    <div class="visual-feature">
+                        <span>✓</span>
+                        Find and connect with doctors
+                    </div>
+
+                    <div class="visual-feature">
+                        <span>✓</span>
+                        Manage your appointments
+                    </div>
+
+                    <div class="visual-feature">
+                        <span>✓</span>
+                        Access your medical records
+                    </div>
+
+                </div>
+
+            </div>
+
+            <div class="visual-bottom">
+                <span>© 2026 MediPortal</span>
+                <span>Your healthcare journey, simplified.</span>
+            </div>
+
+        </aside>
+
+    </main>
+
+
+    <!-- PASSWORD VISIBILITY -->
+    <script>
+        function togglePassword() {
+            const password = document.getElementById("password");
+            const toggle = document.getElementById("passwordToggle");
+
+            if (password.type === "password") {
+                password.type = "text";
+                toggle.textContent = "Hide";
+                toggle.setAttribute("aria-label", "Hide password");
+            } else {
+                password.type = "password";
+                toggle.textContent = "Show";
+                toggle.setAttribute("aria-label", "Show password");
+            }
+        }
+    </script>
 
 </body>
 </html>

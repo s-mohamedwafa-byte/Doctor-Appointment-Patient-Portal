@@ -1,0 +1,19 @@
+﻿services:
+  web:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: mediportal-app
+    ports:
+      - "5000:5000"
+    environment:
+      SECRET_KEY: ${SECRET_KEY:?Set SECRET_KEY in .env}
+      DATABASE_PATH: /data/portal.db
+      SESSION_COOKIE_SECURE: ${SESSION_COOKIE_SECURE:-false}
+      FLASK_DEBUG: "false"
+    volumes:
+      - mediportal_data:/data
+    restart: unless-stopped
+
+volumes:
+  mediportal_data:

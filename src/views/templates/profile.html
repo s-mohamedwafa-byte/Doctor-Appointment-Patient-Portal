@@ -1,49 +1,100 @@
+{% extends "base.html" %}
 
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Patient Profile - MediPortal</title>
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
-</head>
-<body>
+{% block title %}My Profile - MediPortal{% endblock %}
 
-    <div class="container">
+{% block content %}
+
+<section class="page-heading">
+    <div>
+        <span class="eyebrow">Account Settings</span>
         <h1>My Patient Profile</h1>
+        <p>View and update your personal information.</p>
+    </div>
+</section>
 
-        {% with messages = get_flashed_messages(with_categories=true) %}
-            {% for category, message in messages %}
-                <div class="{{ category }}">{{ message }}</div>
-            {% endfor %}
-        {% endwith %}
+<section class="profile-section">
+
+    <div class="card profile-card">
+
+        <div class="profile-header">
+            <div class="profile-avatar">
+                {{ profile.fullName[0] | upper }}
+            </div>
+
+            <div>
+                <h2>{{ profile.fullName }}</h2>
+                <span class="eyebrow">Patient Account</span>
+            </div>
+        </div>
+
+        <div class="profile-divider"></div>
 
         <form method="POST" action="{{ url_for('auth.profile') }}">
 
-            <label for="fullName">Full Name</label>
-            <input type="text" id="fullName" name="fullName"
-                   value="{{ profile.fullName }}" required>
+            <div class="profile-form-grid">
 
-            <label for="email">Email Address</label>
-            <input type="email" id="email" value="{{ profile.email }}" disabled>
+                <div class="form-group">
+                    <label for="fullName">Full Name</label>
+                    <input
+                        type="text"
+                        id="fullName"
+                        name="fullName"
+                        value="{{ profile.fullName }}"
+                        required>
+                </div>
 
-            <label for="phoneNumber">Phone Number</label>
-            <input type="text" id="phoneNumber" name="phoneNumber"
-                   value="{{ profile.phoneNumber or '' }}">
+                <div class="form-group">
+                    <label for="email">Email Address</label>
+                    <input
+                        type="email"
+                        id="email"
+                        value="{{ profile.email }}"
+                        disabled>
+                    <small class="form-hint">Email address cannot be changed here.</small>
+                </div>
 
-            <label for="dateOfBirth">Date of Birth</label>
-            <input type="date" id="dateOfBirth" name="dateOfBirth"
-                   value="{{ profile.dateOfBirth or '' }}">
+                <div class="form-group">
+                    <label for="phoneNumber">Phone Number</label>
+                    <input
+                        type="text"
+                        id="phoneNumber"
+                        name="phoneNumber"
+                        value="{{ profile.phoneNumber or '' }}">
+                </div>
 
-            <label for="address">Address</label>
-            <textarea id="address" name="address">{{ profile.address or '' }}</textarea>
+                <div class="form-group">
+                    <label for="dateOfBirth">Date of Birth</label>
+                    <input
+                        type="date"
+                        id="dateOfBirth"
+                        name="dateOfBirth"
+                        value="{{ profile.dateOfBirth or '' }}">
+                </div>
 
-            <button type="submit">Update Profile</button>
+                <div class="form-group profile-address">
+                    <label for="address">Address</label>
+                    <textarea
+                        id="address"
+                        name="address"
+                        rows="4">{{ profile.address or '' }}</textarea>
+                </div>
+
+            </div>
+
+            <div class="profile-actions">
+                <a href="{{ url_for('home') }}" class="btn btn-outline">
+                    Back to Home
+                </a>
+
+                <button type="submit" class="btn btn-primary">
+                    Update Profile
+                </button>
+            </div>
+
         </form>
 
-        <p><a href="{{ url_for('home') }}">Back to Home</a></p>
-        <p><a href="{{ url_for('auth.logout') }}">Logout</a></p>
     </div>
 
-</body>
-</html>
+</section>
+
+{% endblock %}

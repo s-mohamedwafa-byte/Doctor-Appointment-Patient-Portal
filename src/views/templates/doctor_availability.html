@@ -1,40 +1,100 @@
+{% extends "base.html" %}
 
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Available Slots - MediPortal</title>
-    <link rel="stylesheet"
-          href="{{ url_for('static', filename='css/style.css') }}">
-</head>
-<body>
+{% block title %}Available Slots - MediPortal{% endblock %}
 
-    <div class="container">
+{% block content %}
+
+<section class="page-heading">
+    <div>
+        <span class="eyebrow">Appointment Scheduling</span>
         <h1>Available Appointment Slots</h1>
+        <p>Check the available appointment times for your selected doctor.</p>
+    </div>
+</section>
 
-        <h2>{{ doctor["fullName"] }}</h2>
-        <p><strong>Specialization:</strong> {{ doctor["specialization"] }}</p>
+<section class="availability-page">
 
-        {% if slots %}
-            <div class="doctor-list">
-                {% for slot in slots %}
-                    <div class="doctor-card">
-                        <p><strong>Date:</strong> {{ slot["date"] }}</p>
-                        <p><strong>Start:</strong> {{ slot["startTime"] }}</p>
-                        <p><strong>End:</strong> {{ slot["endTime"] }}</p>
-                        <p><strong>Status:</strong> Available</p>
-                    </div>
-                {% endfor %}
-            </div>
-        {% else %}
-            <p>No available appointment slots at the moment.</p>
-        {% endif %}
+    <div class="card availability-doctor-card">
+        <div class="availability-doctor-avatar">
+            {{ doctor["fullName"][0] | upper }}
+        </div>
 
-        <a href="{{ url_for('doctor.doctor_details', doctor_id=doctor['userId']) }}">
-            Back to Doctor Details
-        </a>
+        <div>
+            <h2>{{ doctor["fullName"] }}</h2>
+            <span class="specialization-badge">
+                {{ doctor["specialization"] }}
+            </span>
+        </div>
     </div>
 
-</body>
-</html>
+    <div class="availability-heading">
+        <div>
+            <h2>Available Time Slots</h2>
+            <p>Select a suitable date and time.</p>
+        </div>
+
+        {% if slots %}
+            <span class="availability-count">
+                {{ slots|length }} Slots Available
+            </span>
+        {% endif %}
+    </div>
+
+    {% if slots %}
+
+        <div class="availability-grid">
+
+            {% for slot in slots %}
+
+                <div class="card availability-slot-card">
+
+                    <div class="availability-slot-top">
+                        <span class="availability-calendar-icon">▦</span>
+                        <span class="availability-status">Available</span>
+                    </div>
+
+                    <div class="availability-slot-date">
+                        <small>Appointment Date</small>
+                        <h3>{{ slot["date"] }}</h3>
+                    </div>
+
+                    <div class="availability-slot-time">
+
+                        <div>
+                            <small>Start Time</small>
+                            <strong>{{ slot["startTime"] }}</strong>
+                        </div>
+
+                        <div>
+                            <small>End Time</small>
+                            <strong>{{ slot["endTime"] }}</strong>
+                        </div>
+
+                    </div>
+
+                </div>
+
+            {% endfor %}
+
+        </div>
+
+    {% else %}
+
+        <div class="card availability-empty-state">
+            <div class="availability-empty-icon">▦</div>
+            <h2>No Available Slots</h2>
+            <p>This doctor currently has no available appointment slots. Please check again later.</p>
+        </div>
+
+    {% endif %}
+
+    <a href="{{ url_for(
+        'doctor.doctor_details',
+        doctor_id=doctor['userId']
+    ) }}" class="back-link">
+        ← Back to Doctor Details
+    </a>
+
+</section>
+
+{% endblock %}

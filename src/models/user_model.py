@@ -3,10 +3,12 @@ from werkzeug.security import generate_password_hash, check_password_hash
 from src.database.db import get_db_connection
 
 
-def create_user(full_name, email, password, phone_number, role="patient"):
+def create_user(full_name, email, password, phone_number,
+                role="patient", specialization=None):
 
-    if role != "patient":
-        return False, "Only patient registration is currently available."
+    # Only patients and doctors can register publicly
+    if role not in ("patient", "doctor"):
+        return False, "Invalid account type."
 
     if not full_name or not email or not password:
         return False, "Please complete all required fields."
@@ -14,8 +16,10 @@ def create_user(full_name, email, password, phone_number, role="patient"):
     if len(password) < 8:
         return False, "Password must contain at least 8 characters."
 
-    password_hash = generate_password_hash(password)
+    if role == "doctor" and not specialization:
+        return False, "Please enter your specialization."
 
+    password_hash = generate_password_hash(password)
     db = get_db_connection()
 
     try:
@@ -25,18 +29,38 @@ def create_user(full_name, email, password, phone_number, role="patient"):
             (fullName, email, passwordHash, phoneNumber, role)
             VALUES (?, ?, ?, ?, ?)
             """,
-            (full_name.strip(), email.strip().lower(),
-             password_hash, phone_number, role)
+            (
+                full_name.strip(),
+                email.strip().lower(),
+                password_hash,
+                phone_number.strip(),
+                role
+            )
         )
 
         user_id = cursor.lastrowid
 
-        db.execute(
-            "INSERT INTO PatientProfiles (patientId) VALUES (?)",
-            (user_id,)
-        )
+        if role == "patient":
+            db.execute(
+                """
+                INSERT INTO PatientProfiles (patientId)
+                VALUES (?)
+                """,
+                (user_id,)
+            )
+
+        elif role == "doctor":
+            db.execute(
+                """
+                INSERT INTO DoctorProfiles
+                (doctorId, specialization)
+                VALUES (?, ?)
+                """,
+                (user_id, specialization.strip())
+            )
 
         db.commit()
+
         return True, "Registration successful!"
 
     except Exception as error:
@@ -56,6 +80,7 @@ def verify_password(stored_hash, password):
 
 
 def authenticate_user(email, password):
+
     db = get_db_connection()
 
     try:
@@ -83,7 +108,9 @@ def authenticate_user(email, password):
     finally:
         db.close()
 
+
 def get_patient_profile(user_id):
+
     db = get_db_connection()
 
     try:
@@ -110,14 +137,18 @@ def get_patient_profile(user_id):
     finally:
         db.close()
 
-def update_patient_profile(user_id, full_name, phone_number, date_of_birth, address):
+
+def update_patient_profile(
+    user_id, full_name, phone_number,
+    date_of_birth, address
+):
+
     if not full_name or not full_name.strip():
         return False, "Full name is required."
 
     db = get_db_connection()
 
     try:
-        # Update the user's basic information
         db.execute(
             """
             UPDATE Users
@@ -127,7 +158,6 @@ def update_patient_profile(user_id, full_name, phone_number, date_of_birth, addr
             (full_name.strip(), phone_number.strip(), user_id)
         )
 
-        # Update the patient's additional information
         cursor = db.execute(
             """
             UPDATE PatientProfiles
@@ -142,6 +172,7 @@ def update_patient_profile(user_id, full_name, phone_number, date_of_birth, addr
             return False, "Patient profile not found."
 
         db.commit()
+
         return True, "Profile updated successfully!"
 
     except Exception:
