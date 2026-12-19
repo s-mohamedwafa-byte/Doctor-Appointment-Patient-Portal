@@ -1,60 +1,128 @@
+{% extends "base.html" %}
 
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Reschedule Appointment - MediPortal</title>
-    <link rel="stylesheet"
-          href="{{ url_for('static', filename='css/style.css') }}">
-</head>
-<body>
+{% block title %}Reschedule Appointment - MediPortal{% endblock %}
 
-    <div class="container">
+{% block content %}
 
+<section class="page-heading">
+    <div>
+        <span class="eyebrow">Appointments</span>
         <h1>Reschedule Appointment</h1>
+        <p>Choose a new available time for your appointment.</p>
+    </div>
+</section>
 
-        <h2>Current Appointment</h2>
+<section class="reschedule-layout">
 
-        <p><strong>Doctor:</strong> {{ appointment["doctorName"] }}</p>
-        <p><strong>Date:</strong> {{ appointment["date"] }}</p>
-        <p>
-            <strong>Time:</strong>
-            {{ appointment["startTime"] }} - {{ appointment["endTime"] }}
-        </p>
+    <div class="card current-appointment-card">
 
+        <div class="reschedule-card-heading">
+            <div>
+                <span class="eyebrow">Current Booking</span>
+                <h2>Appointment Details</h2>
+            </div>
+
+            <span class="status-badge status-confirmed">
+                Current
+            </span>
+        </div>
+
+        <div class="current-appointment-details">
+
+            <div class="appointment-detail-item">
+                <small>Doctor</small>
+                <strong>{{ appointment["doctorName"] }}</strong>
+            </div>
+
+            <div class="appointment-detail-item">
+                <small>Date</small>
+                <strong>{{ appointment["date"] }}</strong>
+            </div>
+
+            <div class="appointment-detail-item">
+                <small>Time</small>
+                <strong>
+                    {{ appointment["startTime"] }} -
+                    {{ appointment["endTime"] }}
+                </strong>
+            </div>
+
+        </div>
+
+    </div>
+
+    <div class="card new-slot-card">
+
+        <span class="eyebrow">Choose Another Time</span>
         <h2>Select a New Available Slot</h2>
 
         {% if slots %}
+
             <form method="POST"
                   action="{{ url_for(
                       'appointment.reschedule_patient_appointment',
                       appointment_id=appointment['appointmentId']
                   ) }}">
 
-                {% for slot in slots %}
-                    <label>
-                        <input type="radio"
-                               name="slotId"
-                               value="{{ slot['slotId'] }}"
-                               required>
+                <div class="reschedule-slots">
 
-                        {{ slot["date"] }}
-                        | {{ slot["startTime"] }} - {{ slot["endTime"] }}
-                    </label>
-                {% endfor %}
+                    {% for slot in slots %}
 
-                <button type="submit">Confirm Reschedule</button>
+                        <label class="reschedule-slot">
+
+                            <input type="radio"
+                                   name="slotId"
+                                   value="{{ slot['slotId'] }}"
+                                   required>
+
+                            <span class="reschedule-slot-info">
+                                <strong>{{ slot["date"] }}</strong>
+
+                                <small>
+                                    {{ slot["startTime"] }} -
+                                    {{ slot["endTime"] }}
+                                </small>
+                            </span>
+
+                            <span class="slot-check">✓</span>
+
+                        </label>
+
+                    {% endfor %}
+
+                </div>
+
+                <div class="reschedule-actions">
+
+                    <a href="{{ url_for('appointment.patient_appointments') }}"
+                       class="btn btn-outline">
+                        Cancel
+                    </a>
+
+                    <button type="submit" class="btn btn-primary">
+                        Confirm Reschedule
+                    </button>
+
+                </div>
+
             </form>
-        {% else %}
-            <p>No available slots for this doctor.</p>
-        {% endif %}
 
-        <a href="{{ url_for('appointment.patient_appointments') }}">
-            Back to My Appointments
-        </a>
+        {% else %}
+
+            <div class="reschedule-empty-state">
+                <h3>No Available Slots</h3>
+                <p>There are currently no available slots for this doctor.</p>
+
+                <a href="{{ url_for('appointment.patient_appointments') }}"
+                   class="btn btn-outline">
+                    Back to My Appointments
+                </a>
+            </div>
+
+        {% endif %}
 
     </div>
 
-</body>
-</html>
+</section>
+
+{% endblock %}

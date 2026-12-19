@@ -1,110 +1,215 @@
+{% extends "base.html" %}
 
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Doctor Appointment Portal</title>
+{% block title %}MediPortal - Smart Healthcare Platform{% endblock %}
 
-    <link rel="stylesheet"
-          href="{{ url_for('static', filename='css/style.css') }}">
-</head>
-<body>
+{% block content %}
 
-    <div class="container">
+{% if session.get("user_id") %}
 
-        <h1>Doctor Appointment & Patient Portal</h1>
+<section class="hero-panel">
 
-        <p>Welcome to our healthcare appointment system.</p>
+    <p style="color: #087f8c; font-weight: bold;">
+        YOUR PERSONAL HEALTHCARE PLATFORM
+    </p>
 
-        {% if session.get("user_id") %}
+    <h1>
+        Welcome back,
+        <span>{{ session.get("user_name") }}</span>
+    </h1>
 
-            <h2>Welcome, {{ session.get("user_name") }}!</h2>
+    <p>
+        Manage your healthcare journey in one place.
+        Access your appointments, connect with doctors,
+        and stay organized with MediPortal.
+    </p>
 
-            <p>
-                You are logged in as:
-                <strong>{{ session.get("user_role") }}</strong>
-            </p>
+    <span class="status-active">
+        {{ session.get("user_role")|capitalize }} Account
+    </span>
 
-            {% if session.get("user_role") == "patient" %}
+</section>
 
-                <h3>Patient Services</h3>
+{% if session.get("user_role") == "patient" %}
 
-                <p>
-                    <a href="{{ url_for('auth.profile') }}">
-                        My Patient Profile
-                    </a>
-                </p>
+<section class="page-heading">
+    <h1>Your Healthcare Dashboard</h1>
+    <p>Everything you need for your healthcare journey.</p>
+</section>
 
-                <p>
-                    <a href="{{ url_for('doctor.browse_doctors') }}">
-                        Browse Doctors
-                    </a>
-                </p>
+<div class="dashboard-actions">
 
-                <p>
-                    <a href="{{ url_for('appointment.patient_appointments') }}">
-                        My Appointments
-                    </a>
-                </p>
+    <a href="{{ url_for('doctor.browse_doctors') }}"
+       class="action-card">
+        <h3>🩺 Find a Doctor</h3>
+        <p>Explore doctors and find the right specialist for your needs.</p>
+        <span>Explore Doctors →</span>
+    </a>
 
-            {% elif session.get("user_role") == "doctor" %}
+    <a href="{{ url_for('appointment.patient_appointments') }}"
+       class="action-card">
+        <h3>📅 My Appointments</h3>
+        <p>View and manage your upcoming and previous appointments.</p>
+        <span>View Appointments →</span>
+    </a>
 
-                <h3>Doctor Services</h3>
+    <a href="{{ url_for('auth.profile') }}"
+       class="action-card">
+        <h3>👤 My Profile</h3>
+        <p>View and update your personal account information.</p>
+        <span>Manage Profile →</span>
+    </a>
 
-                <p>
-                    <a href="{{ url_for('appointment.doctor_appointments') }}">
-                        View Patient Appointments
-                    </a>
-                </p>
+</div>
 
-                <p>
-                    <a href="{{ url_for('doctor.manage_availability', doctor_id=session.get('user_id')) }}">
-                        Manage Availability
-                    </a>
-                </p>
+{% elif session.get("user_role") == "doctor" %}
 
-            {% elif session.get("user_role") == "admin" %}
+<section class="page-heading">
+    <h1>Doctor Dashboard</h1>
+    <p>
+        Manage your clinical schedule and stay connected with your patients.
+    </p>
+</section>
 
-                <h3>Administrator</h3>
+<div class="dashboard-actions">
 
-                <p>Welcome to the administration area.</p>
+    <a href="{{ url_for('appointment.doctor_appointments') }}"
+       class="action-card">
+        <h3>📋 Patient Appointments</h3>
+        <p>Review scheduled patient appointments and manage their status.</p>
+        <span>View Appointments →</span>
+    </a>
 
-            {% endif %}
+    <a href="{{ url_for('doctor.manage_availability',
+                        doctor_id=session.get('user_id')) }}"
+       class="action-card">
+        <h3>🕒 Manage Availability</h3>
+        <p>Create and manage your available appointment dates and times.</p>
+        <span>Manage Schedule →</span>
+    </a>
 
-            <hr>
+</div>
 
-            <p>
-                <a href="{{ url_for('auth.logout') }}">
-                    Logout
-                </a>
-            </p>
+{% elif session.get("user_role") == "admin" %}
 
-        {% else %}
+<section class="page-heading">
+    <h1>Administrator Dashboard</h1>
+    <p>Welcome to the MediPortal administration area.</p>
+</section>
 
-            <h2>Get Started</h2>
+<div class="panel">
 
-            <p>
-                <a href="{{ url_for('auth.login') }}">
-                    Login
-                </a>
-            </p>
+    <h2>System Management</h2>
 
-            <p>
-                <a href="{{ url_for('auth.register') }}">
-                    Create an Account
-                </a>
-            </p>
+    <p>
+        You are logged in with administrator privileges.
+        Use the administration features of your account
+        to manage the portal.
+    </p>
 
-            <p>
-                <a href="{{ url_for('doctor.browse_doctors') }}">
-                    Browse Doctors
-                </a>
-            </p>
+    <a href="{{ url_for('admin.manage_users') }}"
+       class="btn btn-primary">
+        Manage Users
+    </a>
 
-        {% endif %}
+    <a href="{{ url_for('admin.system_users') }}"
+       class="btn btn-outline">
+        System Users
+    </a>
+
+</div>
+
+{% endif %}
+
+{% else %}
+
+<section class="hero-panel">
+
+    <p style="color: #087f8c; font-weight: bold;">
+        WELCOME TO MEDIPORTAL
+    </p>
+
+    <h1>
+        Your Health.
+        <span>Our Priority.</span>
+    </h1>
+
+    <p>
+        Experience a smarter way to manage your healthcare.
+        Find qualified doctors, book appointments,
+        and keep your medical information organized
+        through one simple platform.
+    </p>
+
+    <div class="page-actions">
+
+        <a href="{{ url_for('auth.register') }}"
+           class="btn btn-primary">
+            Create Your Account
+        </a>
+
+        <a href="{{ url_for('doctor.browse_doctors') }}"
+           class="btn btn-outline">
+            Explore Doctors
+        </a>
 
     </div>
 
-</body>
-</html>
+</section>
+
+<section class="page-heading">
+    <h1>Everything You Need</h1>
+    <p>A convenient healthcare experience designed around you.</p>
+</section>
+
+<div class="feature-grid">
+
+    <div class="feature-card">
+        <h3>Find Qualified Doctors</h3>
+        <p>Browse doctor profiles, explore specializations, and find the care you need.</p>
+    </div>
+
+    <div class="feature-card">
+        <h3>Easy Appointment Booking</h3>
+        <p>Discover available time slots and schedule your appointments easily.</p>
+    </div>
+
+    <div class="feature-card">
+        <h3>Organized Medical Records</h3>
+        <p>Access your healthcare information and prescriptions through your portal.</p>
+    </div>
+
+    <div class="feature-card">
+        <h3>Doctor Portal</h3>
+        <p>Doctors can manage their availability and keep track of patient appointments.</p>
+    </div>
+
+    <div class="feature-card">
+        <h3>Secure Patient Access</h3>
+        <p>Your personal account provides controlled access to your information.</p>
+    </div>
+
+    <div class="feature-card">
+        <h3>Smart Support</h3>
+        <p>Get help navigating the portal and finding the features you need.</p>
+    </div>
+
+</div>
+
+<section class="hero-panel" style="margin-top: 35px;">
+
+    <h2>Ready to Take Control of Your Health?</h2>
+
+    <p>
+        Join MediPortal and make managing your healthcare easier.
+    </p>
+
+    <a href="{{ url_for('auth.register') }}"
+       class="btn btn-primary">
+        Join MediPortal
+    </a>
+
+</section>
+
+{% endif %}
+
+{% endblock %}

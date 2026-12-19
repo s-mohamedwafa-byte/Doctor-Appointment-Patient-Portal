@@ -1,39 +1,67 @@
+{% extends "base.html" %}
 
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Medical History</title>
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
-</head>
-<body>
-    <div class="container">
+{% block title %}Medical History - MediPortal{% endblock %}
+
+{% block content %}
+
+<section class="page-heading">
+    <div>
+        <span class="eyebrow">Patient Records</span>
         <h1>Medical History</h1>
-
-        <p>Your medical history records are displayed below.</p>
-
-        {% if history %}
-            <div class="medical-history-list">
-                {% for record in history %}
-                    <div class="card">
-                        <h3>Record #{{ record["historyId"] }}</h3>
-                        <p>
-                            <strong>Recorded At:</strong>
-                            {{ record["recordedAt"] }}
-                        </p>
-                        <p>
-                            <strong>Details:</strong>
-                            {{ record["details"] }}
-                        </p>
-                    </div>
-                {% endfor %}
-            </div>
-        {% else %}
-            <p>No medical history records found.</p>
-        {% endif %}
-
-        <a href="{{ url_for('home') }}">Back to Home</a>
+        <p>View your previous medical history records.</p>
     </div>
-</body>
-</html>
+</section>
+
+<section class="medical-history-section">
+
+    {% if history %}
+
+        <div class="medical-history-list">
+
+            {% for record in history %}
+
+                <div class="card medical-history-card">
+
+                    <div class="history-card-header">
+                        <div>
+                            <span class="eyebrow">Medical Record</span>
+                            <h2>Record #{{ record["historyId"] }}</h2>
+                        </div>
+
+                        <span class="status-badge status-confirmed">
+                            Recorded
+                        </span>
+                    </div>
+
+                    <div class="history-record-date">
+                        <strong>Recorded At:</strong>
+                        <span>{{ record["recordedAt"] }}</span>
+                    </div>
+
+                    <div class="history-record-details">
+                        <strong>Details</strong>
+                        <p>{{ record["details"] }}</p>
+                    </div>
+
+                </div>
+
+            {% endfor %}
+
+        </div>
+
+    {% else %}
+
+        <div class="card history-empty-state">
+            <div class="history-empty-icon">+</div>
+            <h2>No Medical History Yet</h2>
+            <p>Your medical history records will appear here when they are available.</p>
+            <a href="{{ url_for('home') }}" class="btn btn-primary">
+                Back to Home
+            </a>
+        </div>
+
+    {% endif %}
+
+</section>
+
+{% endblock %}

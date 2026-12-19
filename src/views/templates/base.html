@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#f4f8fb">
+
+    <title>{% block title %}MediPortal{% endblock %}</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body>
+
+<header class="site-header">
+
+    <div class="nav-container">
+
+        <a href="{{ url_for('home') }}" class="brand">
+            <span class="brand-icon">✚</span>
+            <span>MediPortal</span>
+        </a>
+
+        <button class="menu-toggle"
+                type="button"
+                onclick="document.body.classList.toggle('nav-open')">
+            ☰
+        </button>
+
+        <nav class="main-nav">
+
+            <a href="{{ url_for('home') }}">Home</a>
+
+            <a href="{{ url_for('doctor.browse_doctors') }}">
+                Find Doctors
+            </a>
+
+            {% if session.get('user_role') == 'patient' %}
+
+                <a href="{{ url_for('appointment.patient_appointments') }}">
+                    My Appointments
+                </a>
+
+                <a href="{{ url_for('patient_prescription.view_prescriptions') }}">
+                    Prescriptions
+                </a>
+
+                <a href="{{ url_for('auth.profile') }}">
+                    My Profile
+                </a>
+
+            {% elif session.get('user_role') == 'doctor' %}
+
+                <a href="{{ url_for('appointment.doctor_appointments') }}">
+                    Appointments
+                </a>
+
+                <a href="{{ url_for('doctor.manage_availability',
+                                    doctor_id=session.get('user_id')) }}">
+                    Availability
+                </a>
+
+            {% elif session.get('user_role') == 'admin' %}
+
+                <a href="{{ url_for('admin.manage_users') }}">
+                    Manage Users
+                </a>
+
+                <a href="{{ url_for('admin.system_users') }}">
+                    System Overview
+                </a>
+
+            {% endif %}
+
+        </nav>
+
+        <div class="nav-actions">
+
+            {% if session.get('user_id') %}
+
+                <span class="welcome-user">
+                    {{ session.get('user_name') }}
+                </span>
+
+                <form method="POST"
+                      action="{{ url_for('auth.logout') }}">
+                    <button class="btn btn-outline" type="submit">
+                        Logout
+                    </button>
+                </form>
+
+            {% else %}
+
+                <a href="{{ url_for('auth.login') }}"
+                   class="btn btn-outline">
+                    Login
+                </a>
+
+                <a href="{{ url_for('auth.register') }}"
+                   class="btn btn-primary">
+                    Register
+                </a>
+
+            {% endif %}
+
+        </div>
+
+    </div>
+
+</header>
+
+<main class="main-container">
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% for category, message in messages %}
+            <div class="alert alert-{{ category }}">
+                {{ message }}
+            </div>
+        {% endfor %}
+    {% endwith %}
+
+    {% block content %}{% endblock %}
+
+</main>
+
+<footer class="footer">
+    <p>© 2026 MediPortal. Healthcare access, made simpler.</p>
+</footer>
+
+</body>
+</html>

@@ -1,59 +1,322 @@
 
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Patient Registration | MediPortal</title>
+    <meta name="theme-color" content="#087f8c">
+
+    <title>Create Account | MediPortal</title>
+
     <link rel="stylesheet"
           href="{{ url_for('static', filename='css/style.css') }}">
 </head>
 
-<body>
+<body class="auth-body">
 
-    <div class="registration-container">
+<main class="auth-page register-page">
 
-        <h1>MediPortal</h1>
-        <h2>Create Your Patient Account</h2>
+    <!-- LEFT SIDE: REGISTRATION FORM -->
+    <section class="auth-card">
 
-        <p>Register to book and manage your doctor appointments.</p>
+        <a href="/" class="auth-brand">
+            <span class="brand-icon">✚</span>
+            <span>MediPortal</span>
+        </a>
 
+        <div class="auth-heading">
+
+            <span class="auth-label">JOIN MEDIPORTAL</span>
+
+            <h1>Create your account</h1>
+
+            <p>
+                Join our healthcare platform and enjoy
+                a simpler way to manage your healthcare.
+            </p>
+
+        </div>
+
+        <!-- FLASH MESSAGES -->
         {% with messages = get_flashed_messages(with_categories=true) %}
             {% for category, message in messages %}
-                <div class="message {{ category }}">
+                <div class="alert {{ category }}" role="alert">
                     {{ message }}
                 </div>
             {% endfor %}
         {% endwith %}
 
-        <form method="POST" action="{{ url_for('auth.register') }}">
 
-            <label for="fullName">Full Name</label>
-            <input type="text" id="fullName" name="fullName"
-                   placeholder="Enter your full name" required>
+        <!-- REGISTRATION FORM -->
+        <form method="POST"
+              action="{{ url_for('auth.register') }}"
+              class="auth-form register-form">
 
-            <label for="email">Email Address</label>
-            <input type="email" id="email" name="email"
-                   placeholder="Enter your email" required>
+            <!-- ACCOUNT TYPE -->
+            <div class="form-field">
 
-            <label for="phoneNumber">Phone Number</label>
-            <input type="tel" id="phoneNumber" name="phoneNumber"
-                   placeholder="Enter your phone number">
+                <label for="role">Account Type</label>
 
-            <label for="password">Password</label>
-            <input type="password" id="password" name="password"
-                   placeholder="At least 8 characters"
-                   minlength="8" required>
+                <select id="role"
+                        name="role"
+                        required
+                        onchange="toggleSpecialization()">
 
-            <button type="submit">Create Account</button>
+                    <option value="patient">Patient</option>
+                    <option value="doctor">Doctor</option>
+
+                </select>
+
+            </div>
+
+
+            <!-- FULL NAME -->
+            <div class="form-field">
+
+                <label for="fullName">Full Name</label>
+
+                <input
+                    type="text"
+                    id="fullName"
+                    name="fullName"
+                    placeholder="Enter your full name"
+                    autocomplete="name"
+                    required>
+
+            </div>
+
+
+            <!-- EMAIL -->
+            <div class="form-field">
+
+                <label for="email">Email Address</label>
+
+                <input
+                    type="email"
+                    id="email"
+                    name="email"
+                    placeholder="Enter your email address"
+                    autocomplete="email"
+                    required>
+
+            </div>
+
+
+            <!-- PHONE -->
+            <div class="form-field">
+
+                <label for="phoneNumber">Phone Number</label>
+
+                <input
+                    type="tel"
+                    id="phoneNumber"
+                    name="phoneNumber"
+                    placeholder="Enter your phone number"
+                    autocomplete="tel">
+
+            </div>
+
+
+            <!-- DOCTOR SPECIALIZATION -->
+            <div class="form-field"
+                 id="specializationField"
+                 hidden>
+
+                <label for="specialization">
+                    Medical Specialization
+                </label>
+
+                <input
+                    type="text"
+                    id="specialization"
+                    name="specialization"
+                    placeholder="e.g. Cardiology">
+
+            </div>
+
+
+            <!-- PASSWORD -->
+            <div class="form-field">
+
+                <label for="password">Password</label>
+
+                <div class="password-wrapper">
+
+                    <input
+                        type="password"
+                        id="password"
+                        name="password"
+                        placeholder="At least 8 characters"
+                        minlength="8"
+                        autocomplete="new-password"
+                        required>
+
+                    <button
+                        type="button"
+                        class="password-toggle"
+                        id="passwordToggle"
+                        onclick="togglePassword()"
+                        aria-label="Show password">
+                        Show
+                    </button>
+
+                </div>
+
+                <small class="form-hint">
+                    Your password must contain at least 8 characters.
+                </small>
+
+            </div>
+
+
+            <!-- CREATE ACCOUNT -->
+            <button type="submit" class="auth-submit">
+
+                Create Your Account
+
+                <span>→</span>
+
+            </button>
 
         </form>
 
-        <p>Already have an account?
-            <a href="#">Login</a>
+
+        <div class="auth-divider">
+            <span>ALREADY REGISTERED?</span>
+        </div>
+
+        <p class="auth-footer">
+
+            Already have an account?
+
+            <a href="{{ url_for('auth.login') }}">
+                Login here
+            </a>
+
         </p>
 
-    </div>
+        <a href="/" class="back-home">
+            ← Back to Homepage
+        </a>
+
+    </section>
+
+
+    <!-- RIGHT SIDE: WELCOME PANEL -->
+    <aside class="auth-visual">
+
+        <div class="visual-decoration visual-circle-one"></div>
+        <div class="visual-decoration visual-circle-two"></div>
+
+        <div class="visual-content">
+
+            <div class="visual-icon">✚</div>
+
+            <span class="visual-eyebrow">
+                YOUR HEALTHCARE JOURNEY STARTS HERE
+            </span>
+
+            <h2>
+                Your Health.
+                <br>
+                <span>Your Future.</span>
+            </h2>
+
+            <p>
+                Create your MediPortal account and discover
+                a more convenient way to connect with healthcare
+                professionals and manage your medical journey.
+            </p>
+
+            <div class="visual-features">
+
+                <div class="visual-feature">
+                    <span>✓</span>
+                    Find qualified healthcare professionals
+                </div>
+
+                <div class="visual-feature">
+                    <span>✓</span>
+                    Book and manage appointments
+                </div>
+
+                <div class="visual-feature">
+                    <span>✓</span>
+                    Access your healthcare information
+                </div>
+
+                <div class="visual-feature">
+                    <span>✓</span>
+                    Enjoy convenient portal support
+                </div>
+
+            </div>
+
+        </div>
+
+        <div class="visual-bottom">
+            <span>© 2026 MediPortal</span>
+            <span>Your healthcare journey, simplified.</span>
+        </div>
+
+    </aside>
+
+</main>
+
+
+<!-- FORM FUNCTIONS -->
+<script>
+
+function toggleSpecialization() {
+
+    const role = document.getElementById("role").value;
+
+    const field = document.getElementById("specializationField");
+
+    const input = document.getElementById("specialization");
+
+    if (role === "doctor") {
+
+        field.hidden = false;
+        input.required = true;
+
+    } else {
+
+        field.hidden = true;
+        input.required = false;
+        input.value = "";
+
+    }
+
+}
+
+
+function togglePassword() {
+
+    const password = document.getElementById("password");
+
+    const toggle = document.getElementById("passwordToggle");
+
+    if (password.type === "password") {
+
+        password.type = "text";
+        toggle.textContent = "Hide";
+        toggle.setAttribute("aria-label", "Hide password");
+
+    } else {
+
+        password.type = "password";
+        toggle.textContent = "Show";
+        toggle.setAttribute("aria-label", "Show password");
+
+    }
+
+}
+
+toggleSpecialization();
+
+</script>
 
 </body>
 </html>

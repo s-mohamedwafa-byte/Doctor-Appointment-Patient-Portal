@@ -1,62 +1,94 @@
+{% extends "base.html" %}
 
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Book Appointment - MediPortal</title>
-    <link rel="stylesheet"
-          href="{{ url_for('static', filename='css/style.css') }}">
-</head>
-<body>
+{% block title %}Book Appointment - MediPortal{% endblock %}
 
-    <div class="container">
+{% block content %}
 
+<section class="page-heading">
+    <div>
+        <span class="eyebrow">Appointments</span>
         <h1>Book an Appointment</h1>
+        <p>Select an available time slot with your preferred doctor.</p>
+    </div>
+</section>
+
+<section class="booking-layout">
+
+    <div class="card doctor-booking-card">
+
+        <div class="doctor-avatar">
+            {{ doctor["fullName"][0] }}
+        </div>
 
         <h2>{{ doctor["fullName"] }}</h2>
 
-        <p>
-            <strong>Specialization:</strong>
+        <span class="specialization-badge">
             {{ doctor["specialization"] }}
-        </p>
+        </span>
 
-        <h2>Available Appointment Slots</h2>
+        <div class="booking-divider"></div>
+
+        <h3>Available Appointment Slots</h3>
 
         {% if slots %}
+
             <form method="POST"
                   action="{{ url_for(
                       'appointment.book_doctor_appointment',
                       doctor_id=doctor['userId']
                   ) }}">
 
-                {% for slot in slots %}
-                    <label>
+                <div class="appointment-slots">
+
+                    {% for slot in slots %}
+
+                    <label class="appointment-slot">
+
                         <input type="radio"
                                name="slotId"
                                value="{{ slot['slotId'] }}"
                                required>
 
-                        {{ slot["date"] }}
-                        | {{ slot["startTime"] }}
-                        - {{ slot["endTime"] }}
-                    </label>
-                {% endfor %}
+                        <span class="slot-information">
+                            <strong>{{ slot["date"] }}</strong>
+                            <small>
+                                {{ slot["startTime"] }} -
+                                {{ slot["endTime"] }}
+                            </small>
+                        </span>
 
-                <button type="submit">Confirm Booking</button>
+                        <span class="slot-check">✓</span>
+
+                    </label>
+
+                    {% endfor %}
+
+                </div>
+
+                <button type="submit" class="btn btn-primary booking-submit">
+                    Confirm Booking
+                </button>
+
             </form>
+
         {% else %}
-            <p>No available appointment slots.</p>
+
+            <div class="empty-state">
+                <h3>No available slots</h3>
+                <p>This doctor currently has no available appointments.</p>
+            </div>
+
         {% endif %}
 
         <a href="{{ url_for(
             'doctor.doctor_details',
             doctor_id=doctor['userId']
-        ) }}">
-            Back to Doctor Details
+        ) }}" class="back-link">
+            ← Back to Doctor Details
         </a>
 
     </div>
 
-</body>
-</html>
+</section>
+
+{% endblock %}

@@ -1,60 +1,99 @@
+{% extends "base.html" %}
 
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Browse Doctors - MediPortal</title>
-    <link rel="stylesheet"
-          href="{{ url_for('static', filename='css/style.css') }}">
-</head>
-<body>
+{% block title %}Browse Doctors - MediPortal{% endblock %}
 
-    <div class="container">
+{% block content %}
+
+<section class="page-heading">
+    <div>
+        <span class="eyebrow">Find Healthcare Professionals</span>
         <h1>Browse Doctors</h1>
-
         <p>Find the right doctor for your healthcare needs.</p>
+    </div>
+</section>
 
-        <!-- Search Form -->
-        <form method="GET" action="{{ url_for('doctor.browse_doctors') }}">
+<section class="doctors-page">
+
+    <form method="GET"
+          action="{{ url_for('doctor.browse_doctors') }}"
+          class="doctor-search-form">
+
+        <div class="doctor-search-input">
+            <span>⌕</span>
             <input
                 type="text"
                 name="search"
                 placeholder="Search by doctor name or specialization"
-                value="{{ search_term }}"
-            >
+                value="{{ search_term }}">
+        </div>
 
-            <button type="submit">Search</button>
-        </form>
+        <button type="submit" class="btn btn-primary">
+            Search Doctors
+        </button>
 
-        <!-- Doctors List -->
-        {% if doctors %}
-            <div class="doctor-list">
-                {% for doctor in doctors %}
-                    <div class="doctor-card">
-                        <h2>{{ doctor["fullName"] }}</h2>
+    </form>
 
-                        <p>
-                            <strong>Specialization:</strong>
-                            {{ doctor["specialization"] }}
-                        </p>
+    {% if doctors %}
 
-                        <p>
-                            {{ doctor["description"] or "No description available." }}
-                        </p>
+        <div class="doctors-results-heading">
+            <h2>Available Doctors</h2>
+            <span>{{ doctors|length }} doctors found</span>
+        </div>
 
-                        <a href="{{ url_for('doctor.doctor_details', doctor_id=doctor['userId']) }}">
-                            View Details
-                        </a>
+        <div class="doctor-grid">
+
+            {% for doctor in doctors %}
+
+                <div class="doctor-card">
+
+                    <div class="doctor-card-top">
+                        <div class="doctor-avatar">
+                            {{ doctor["fullName"][0] | upper }}
+                        </div>
+
+                        <span class="doctor-available-badge">
+                            Available
+                        </span>
                     </div>
-                {% endfor %}
-            </div>
-        {% else %}
-            <p>No doctors found matching your search.</p>
-        {% endif %}
 
-        <a href="{{ url_for('home') }}">Back to Home</a>
-    </div>
+                    <h2>{{ doctor["fullName"] }}</h2>
 
-</body>
-</html>
+                    <span class="specialization-badge">
+                        {{ doctor["specialization"] }}
+                    </span>
+
+                    <p class="doctor-description">
+                        {{ doctor["description"] or "No description available." }}
+                    </p>
+
+                    <a href="{{ url_for(
+                        'doctor.doctor_details',
+                        doctor_id=doctor['userId']
+                    ) }}" class="btn btn-primary doctor-details-btn">
+                        View Details →
+                    </a>
+
+                </div>
+
+            {% endfor %}
+
+        </div>
+
+    {% else %}
+
+        <div class="card doctors-empty-state">
+            <div class="doctors-empty-icon">⌕</div>
+            <h2>No Doctors Found</h2>
+            <p>No doctors match your search. Try another name or specialization.</p>
+
+            <a href="{{ url_for('doctor.browse_doctors') }}"
+               class="btn btn-outline">
+                Clear Search
+            </a>
+        </div>
+
+    {% endif %}
+
+</section>
+
+{% endblock %}
