@@ -22,8 +22,21 @@ jobs:
           python -m pip install --upgrade pip
           pip install -r requirements-dev.txt
 
-      - name: Run automated tests
-        run: python -m pytest -v
+      - name: Run tests and measure coverage
+        run: |
+          python -m pytest -v \
+            --cov=src.controllers \
+            --cov=src.repositories \
+            --cov-report=term-missing \
+            --cov-report=xml \
+            --cov-fail-under=80
+
+      - name: Upload coverage report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: coverage-report
+          path: coverage.xml
 
       - name: Build Docker image
         run: docker build -t mediportal:ci .
